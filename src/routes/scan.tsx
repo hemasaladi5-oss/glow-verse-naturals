@@ -1,0 +1,274 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Camera, Loader2, RefreshCcw, ScanFace, ShieldAlert } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+
+import { GlowShell, SectionTitle } from "@/components/GlowShell";
+
+export const Route = createFileRoute("/scan")({
+  head: () => ({
+    meta: [
+      { title: "AI Face Scan — Visible Skin Concerns | GlowVerse" },
+      {
+        name: "description",
+        content:
+          "Scan your skin naturally: AI reads visible cosmetic concerns, skin type and a glow score, then suggests homemade Ayurvedic care.",
+      },
+      { property: "og:title", content: "GlowVerse AI Face Scan" },
+      {
+        property: "og:description",
+        content: "Visible skin concern analysis with natural, homemade care suggestions.",
+      },
+    ],
+  }),
+  component: ScanPage,
+});
+
+type ScanResult = {
+  skinType?: string;
+  healthScore?: number;
+  summary?: string;
+  concerns?: { name: string; severity: string; areas: string[]; why: string }[];
+  lifestyleFactors?: string[];
+  naturalFocus?: string[];
+  error?: string;
+};
+
+function ScanPage() {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [streaming, setStreaming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [shot, setShot] = useState<string | null>(null);
+  const [result, setResult] = useState<ScanResult | null>(null);
+
+  const startCamera = useCallback(async () => {
+    setError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: 720, height: 720 },
+        audio: false,
+      });
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      setStreaming(true);
+    } catch {
+      setError("Camera permission is needed for the scan. You can also upload a selfie below.");
+    }
+  }, []);
+
+  function stopCamera() {
+    const stream = videoRef.current?.srcObject as MediaStream | null;
+    stream?.getTracks().forEach((track) => track.stop());
+    setStreaming(false);
+  }
+
+  async function analyze(dataUrl: string) {
+    setShot(dataUrl);
+    setBusy(true);
+    setError(null);
+    setResult(null);
+    try {
+      const response = await fetch("/api/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: dataUrl }),
+      });
+      const data = (await response.json()) as ScanResult;
+      if (!response.ok || data.error) {
+        setError(
+          data.error === "no_face"
+            ? "We couldn't find a face — try better lighting and face the camera."
+            : "The scan couldn't complete right now. Please try again in a moment.",
+        );
+      } else {
+        setResult(data);
+      }
+    } catch {
+      setError("Network hiccup — please try the scan again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function capture() {
+    const video = videoRef.current;
+    if (!video) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth || 720;
+    canvas.height = video.videoHeight || 720;
+    canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+    stopCamera();
+    void analyze(canvas.toDataURL("image/jpeg", 0.85));
+  }
+
+  function onUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => void analyze(String(reader.result));
+    reader.readAsDataURL(file);
+  }
+
+  return (
+    <GlowShell>
+      <SectionTitle
+        eyebrow="AI face scan"
+        title="Scan My Skin Naturally"
+        subtitle="Good daylight, no makeup, hair tied back. The scan reads visible cosmetic concerns only — never a medical diagnosis."
+      />
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="glow-card p-6">
+          <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-3xl bg-muted">
+            {shot && !streaming ? (
+              <img src={shot} alt="Captured selfie" className="h-full w-full object-cover" />
+            ) : (
+              <video
+                ref={videoRef}
+                playsInline
+                muted
+                className="h-full w-full scale-x-[-1] object-cover"
+              />
+            )}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 grid place-items-center"
+            >
+              <div className="h-3/4 w-3/5 rounded-[50%] border-2 border-dashed border-primary/70" />
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            {!streaming ? (
+              <button
+                onClick={startCamera}
+                className="inline-flex items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-float)]"
+              >
+                <ScanFace className="size-4" /> {shot ? "Scan again" : "Scan My Skin Naturally"}
+              </button>
+            ) : (
+              <button
+                onClick={capture}
+                className="inline-flex items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-float)]"
+              >
+                <Camera className="size-4" /> Capture
+              </button>
+            )}
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold hover:bg-muted">
+              <RefreshCcw className="size-4" /> Upload a selfie
+              <input type="file" accept="image/*" className="hidden" onChange={onUpload} />
+            </label>
+          </div>
+
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            Align your face inside the oval guide, then capture.
+          </p>
+          {error ? <p className="mt-3 text-center text-sm text-destructive">{error}</p> : null}
+        </div>
+
+        <div className="glow-card p-6">
+          {busy ? (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" /> Reading your skin gently…
+            </p>
+          ) : result ? (
+            <div>
+              <div className="flex flex-wrap items-end gap-6">
+                <div>
+                  <p className="text-sm text-muted-foreground">Skin Health Score</p>
+                  <p className="text-4xl font-semibold text-gradient">{result.healthScore ?? "—"}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Skin Type</p>
+                  <p className="text-xl font-semibold">{result.skinType ?? "—"}</p>
+                </div>
+              </div>
+              {result.summary ? <p className="mt-4 text-sm">{result.summary}</p> : null}
+
+              <div className="mt-5 space-y-3">
+                {result.concerns?.map((concern) => (
+                  <div key={concern.name} className="rounded-2xl bg-muted/60 p-4 text-sm">
+                    <p className="flex flex-wrap items-center gap-2 font-semibold">
+                      {concern.name}
+                      <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">
+                        {concern.severity}
+                      </span>
+                    </p>
+                    <p className="mt-1 text-muted-foreground">
+                      Areas: {concern.areas?.join(", ") || "—"}
+                    </p>
+                    <p className="mt-1 text-muted-foreground">{concern.why}</p>
+                  </div>
+                ))}
+              </div>
+
+              {result.lifestyleFactors?.length ? (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  <strong className="text-foreground">Possible lifestyle factors: </strong>
+                  {result.lifestyleFactors.join(", ")}
+                </p>
+              ) : null}
+              {result.naturalFocus?.length ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {result.naturalFocus.map((item) => (
+                    <span key={item} className="rounded-full bg-muted px-3 py-1 text-xs">
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link
+                  to="/healing"
+                  className="rounded-full gradient-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+                >
+                  Open natural healing plan
+                </Link>
+                <Link
+                  to="/chat"
+                  className="rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
+                >
+                  Ask Glow Bestie about this
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="text-sm text-muted-foreground">
+              <p className="font-semibold text-foreground">What the scan looks for</p>
+              <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
+                {[
+                  "Pimples",
+                  "Acne",
+                  "Acne scars",
+                  "Pigmentation",
+                  "Dark circles",
+                  "Oily skin",
+                  "Dry skin",
+                  "Combination skin",
+                  "Redness",
+                  "Large pores",
+                  "Dull skin",
+                  "Uneven skin tone",
+                  "Tan",
+                  "Dehydrated skin",
+                ].map((item) => (
+                  <li key={item} className="rounded-xl border border-border/70 px-3 py-1.5">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 flex gap-2">
+                <ShieldAlert className="mt-0.5 size-4 shrink-0 text-primary" />
+                Cosmetic wellness guidance only. For severe or persistent concerns, see a qualified
+                dermatologist.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </GlowShell>
+  );
+}
