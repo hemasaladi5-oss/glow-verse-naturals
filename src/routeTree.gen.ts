@@ -10,33 +10,154 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AyurvedaRouteImport } from './routes/ayurveda'
+import { Route as ChatRouteImport } from './routes/chat'
+import { Route as HacksRouteImport } from './routes/hacks'
+import { Route as HealingRouteImport } from './routes/healing'
+import { Route as NutritionRouteImport } from './routes/nutrition'
+import { Route as ProgramsRouteImport } from './routes/programs'
+import { Route as ScanRouteImport } from './routes/scan'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiScanRouteImport } from './routes/api/scan'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AyurvedaRoute = AyurvedaRouteImport.update({
+  id: '/ayurveda',
+  path: '/ayurveda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HacksRoute = HacksRouteImport.update({
+  id: '/hacks',
+  path: '/hacks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HealingRoute = HealingRouteImport.update({
+  id: '/healing',
+  path: '/healing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NutritionRoute = NutritionRouteImport.update({
+  id: '/nutrition',
+  path: '/nutrition',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgramsRoute = ProgramsRouteImport.update({
+  id: '/programs',
+  path: '/programs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScanRoute = ScanRouteImport.update({
+  id: '/scan',
+  path: '/scan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiScanRoute = ApiScanRouteImport.update({
+  id: '/api/scan',
+  path: '/api/scan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ayurveda': typeof AyurvedaRoute
+  '/chat': typeof ChatRoute
+  '/hacks': typeof HacksRoute
+  '/healing': typeof HealingRoute
+  '/nutrition': typeof NutritionRoute
+  '/programs': typeof ProgramsRoute
+  '/scan': typeof ScanRoute
+  '/api/chat': typeof ApiChatRoute
+  '/api/scan': typeof ApiScanRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ayurveda': typeof AyurvedaRoute
+  '/chat': typeof ChatRoute
+  '/hacks': typeof HacksRoute
+  '/healing': typeof HealingRoute
+  '/nutrition': typeof NutritionRoute
+  '/programs': typeof ProgramsRoute
+  '/scan': typeof ScanRoute
+  '/api/chat': typeof ApiChatRoute
+  '/api/scan': typeof ApiScanRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ayurveda': typeof AyurvedaRoute
+  '/chat': typeof ChatRoute
+  '/hacks': typeof HacksRoute
+  '/healing': typeof HealingRoute
+  '/nutrition': typeof NutritionRoute
+  '/programs': typeof ProgramsRoute
+  '/scan': typeof ScanRoute
+  '/api/chat': typeof ApiChatRoute
+  '/api/scan': typeof ApiScanRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/ayurveda'
+    | '/chat'
+    | '/hacks'
+    | '/healing'
+    | '/nutrition'
+    | '/programs'
+    | '/scan'
+    | '/api/chat'
+    | '/api/scan'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/ayurveda'
+    | '/chat'
+    | '/hacks'
+    | '/healing'
+    | '/nutrition'
+    | '/programs'
+    | '/scan'
+    | '/api/chat'
+    | '/api/scan'
+  id:
+    | '__root__'
+    | '/'
+    | '/ayurveda'
+    | '/chat'
+    | '/hacks'
+    | '/healing'
+    | '/nutrition'
+    | '/programs'
+    | '/scan'
+    | '/api/chat'
+    | '/api/scan'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AyurvedaRoute: typeof AyurvedaRoute
+  ChatRoute: typeof ChatRoute
+  HacksRoute: typeof HacksRoute
+  HealingRoute: typeof HealingRoute
+  NutritionRoute: typeof NutritionRoute
+  ProgramsRoute: typeof ProgramsRoute
+  ScanRoute: typeof ScanRoute
+  ApiChatRoute: typeof ApiChatRoute
+  ApiScanRoute: typeof ApiScanRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,22 +169,84 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ayurveda': {
+      id: '/ayurveda'
+      path: '/ayurveda'
+      fullPath: '/ayurveda'
+      preLoaderRoute: typeof AyurvedaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hacks': {
+      id: '/hacks'
+      path: '/hacks'
+      fullPath: '/hacks'
+      preLoaderRoute: typeof HacksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/healing': {
+      id: '/healing'
+      path: '/healing'
+      fullPath: '/healing'
+      preLoaderRoute: typeof HealingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nutrition': {
+      id: '/nutrition'
+      path: '/nutrition'
+      fullPath: '/nutrition'
+      preLoaderRoute: typeof NutritionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/programs': {
+      id: '/programs'
+      path: '/programs'
+      fullPath: '/programs'
+      preLoaderRoute: typeof ProgramsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/scan': {
+      id: '/scan'
+      path: '/scan'
+      fullPath: '/scan'
+      preLoaderRoute: typeof ScanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/scan': {
+      id: '/api/scan'
+      path: '/api/scan'
+      fullPath: '/api/scan'
+      preLoaderRoute: typeof ApiScanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AyurvedaRoute: AyurvedaRoute,
+  ChatRoute: ChatRoute,
+  HacksRoute: HacksRoute,
+  HealingRoute: HealingRoute,
+  NutritionRoute: NutritionRoute,
+  ProgramsRoute: ProgramsRoute,
+  ScanRoute: ScanRoute,
+  ApiChatRoute: ApiChatRoute,
+  ApiScanRoute: ApiScanRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
