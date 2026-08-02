@@ -10,12 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AyurvedaRouteImport } from './routes/ayurveda'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as HacksRouteImport } from './routes/hacks'
 import { Route as HealingRouteImport } from './routes/healing'
 import { Route as NutritionRouteImport } from './routes/nutrition'
 import { Route as ProgramsRouteImport } from './routes/programs'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiScanRouteImport } from './routes/api/scan'
@@ -23,6 +25,11 @@ import { Route as ApiScanRouteImport } from './routes/api/scan'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AyurvedaRoute = AyurvedaRouteImport.update({
@@ -55,6 +62,11 @@ const ProgramsRoute = ProgramsRouteImport.update({
   path: '/programs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ScanRoute = ScanRouteImport.update({
   id: '/scan',
   path: '/scan',
@@ -73,24 +85,28 @@ const ApiScanRoute = ApiScanRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/ayurveda': typeof AyurvedaRoute
   '/chat': typeof ChatRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
   '/nutrition': typeof NutritionRoute
   '/programs': typeof ProgramsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/scan': typeof ScanRoute
   '/api/chat': typeof ApiChatRoute
   '/api/scan': typeof ApiScanRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/ayurveda': typeof AyurvedaRoute
   '/chat': typeof ChatRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
   '/nutrition': typeof NutritionRoute
   '/programs': typeof ProgramsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/scan': typeof ScanRoute
   '/api/chat': typeof ApiChatRoute
   '/api/scan': typeof ApiScanRoute
@@ -98,12 +114,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/ayurveda': typeof AyurvedaRoute
   '/chat': typeof ChatRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
   '/nutrition': typeof NutritionRoute
   '/programs': typeof ProgramsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/scan': typeof ScanRoute
   '/api/chat': typeof ApiChatRoute
   '/api/scan': typeof ApiScanRoute
@@ -112,36 +130,42 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/ayurveda'
     | '/chat'
     | '/hacks'
     | '/healing'
     | '/nutrition'
     | '/programs'
+    | '/reset-password'
     | '/scan'
     | '/api/chat'
     | '/api/scan'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/ayurveda'
     | '/chat'
     | '/hacks'
     | '/healing'
     | '/nutrition'
     | '/programs'
+    | '/reset-password'
     | '/scan'
     | '/api/chat'
     | '/api/scan'
   id:
     | '__root__'
     | '/'
+    | '/auth'
     | '/ayurveda'
     | '/chat'
     | '/hacks'
     | '/healing'
     | '/nutrition'
     | '/programs'
+    | '/reset-password'
     | '/scan'
     | '/api/chat'
     | '/api/scan'
@@ -149,12 +173,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
   AyurvedaRoute: typeof AyurvedaRoute
   ChatRoute: typeof ChatRoute
   HacksRoute: typeof HacksRoute
   HealingRoute: typeof HealingRoute
   NutritionRoute: typeof NutritionRoute
   ProgramsRoute: typeof ProgramsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ScanRoute: typeof ScanRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiScanRoute: typeof ApiScanRoute
@@ -167,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ayurveda': {
@@ -211,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgramsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/scan': {
       id: '/scan'
       path: '/scan'
@@ -237,12 +277,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
   AyurvedaRoute: AyurvedaRoute,
   ChatRoute: ChatRoute,
   HacksRoute: HacksRoute,
   HealingRoute: HealingRoute,
   NutritionRoute: NutritionRoute,
   ProgramsRoute: ProgramsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ScanRoute: ScanRoute,
   ApiChatRoute: ApiChatRoute,
   ApiScanRoute: ApiScanRoute,
