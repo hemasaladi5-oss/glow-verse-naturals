@@ -1,8 +1,11 @@
-import { Link } from "@tanstack/react-router";
-import { Leaf, Moon, ScanFace, Sparkle, Sun } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Leaf, LogOut, Moon, ScanFace, Sparkle, Sun, User } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 import logo from "@/assets/glow-logo.png";
+import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/lib/glow-db";
 
 const navItems = [
   { to: "/", label: "Dashboard" },
@@ -14,6 +17,52 @@ const navItems = [
   { to: "/hacks", label: "Beauty Hacks" },
   { to: "/chat", label: "AI Friend" },
 ] as const;
+
+function AccountButton() {
+  const session = useSession();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    void navigate({ to: "/auth", search: { redirect: undefined }, replace: true });
+  }
+
+  if (session === undefined) return null;
+
+  if (!session) {
+    return (
+      <Link
+        to="/auth"
+        search={{ redirect: undefined }}
+        className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
+      >
+        <User className="size-4" /> Sign in
+      </Link>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <Link
+        to="/profile"
+        className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm font-semibold hover:bg-muted"
+      >
+        <User className="size-4" />
+        <span className="hidden sm:inline">Profile</span>
+      </Link>
+      <button
+        onClick={signOut}
+        aria-label="Sign out"
+        className="grid size-10 place-items-center rounded-full border border-border text-muted-foreground hover:bg-muted"
+      >
+        <LogOut className="size-4" />
+      </button>
+    </div>
+  );
+}
 
 function ThemeToggle() {
   const [dark, setDark] = useState(false);
@@ -65,6 +114,7 @@ export function GlowShell({ children }: { children: ReactNode }) {
             >
               <ScanFace className="size-4" /> Scan skin
             </Link>
+            <AccountButton />
             <ThemeToggle />
           </div>
         </div>
