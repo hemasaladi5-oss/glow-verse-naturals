@@ -1,17 +1,17 @@
 /** Pure wellness math used by onboarding, profile and analytics. */
 
 export type WellnessInput = {
-  heightCm?: number | null;
-  weightKg?: number | null;
-  age?: number | null;
-  sleepHours?: number | null;
-  waterIntakeL?: number | null;
-  stressLevel?: string | null;
-  exerciseFrequency?: string | null;
-  screenTimeHours?: number | null;
+  heightCm?: number | null | undefined;
+  weightKg?: number | null | undefined;
+  age?: number | null | undefined;
+  sleepHours?: number | null | undefined;
+  waterIntakeL?: number | null | undefined;
+  stressLevel?: string | null | undefined;
+  exerciseFrequency?: string | null | undefined;
+  screenTimeHours?: number | null | undefined;
 };
 
-export function bmi(heightCm?: number | null, weightKg?: number | null) {
+export function bmi(heightCm?: number | null | undefined, weightKg?: number | null | undefined) {
   if (!heightCm || !weightKg) return null;
   const m = heightCm / 100;
   return Math.round((weightKg / (m * m)) * 10) / 10;
@@ -25,7 +25,7 @@ export function bmiBand(value: number | null) {
   return { label: "High", tone: "text-destructive" };
 }
 
-export function healthyWeightRange(heightCm?: number | null) {
+export function healthyWeightRange(heightCm?: number | null | undefined) {
   if (!heightCm) return null;
   const m = heightCm / 100;
   return {
@@ -35,7 +35,10 @@ export function healthyWeightRange(heightCm?: number | null) {
 }
 
 /** ~35 ml per kg, nudged up for heavy exercise, capped for safety. */
-export function dailyWaterLitres(weightKg?: number | null, exerciseFrequency?: string | null) {
+export function dailyWaterLitres(
+  weightKg?: number | null | undefined,
+  exerciseFrequency?: string | null | undefined,
+) {
   if (!weightKg) return 2.5;
   let litres = (weightKg * 35) / 1000;
   if (exerciseFrequency === "Daily") litres += 0.5;
@@ -43,7 +46,7 @@ export function dailyWaterLitres(weightKg?: number | null, exerciseFrequency?: s
   return Math.min(Math.max(Math.round(litres * 10) / 10, 1.8), 4);
 }
 
-export function recommendedSleepHours(age?: number | null) {
+export function recommendedSleepHours(age?: number | null | undefined) {
   if (!age) return 8;
   if (age <= 17) return 9;
   if (age <= 25) return 8.5;
