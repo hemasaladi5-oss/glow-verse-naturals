@@ -27,7 +27,7 @@ function AccountButton() {
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
-    void navigate({ to: "/auth", replace: true });
+    void navigate({ to: "/auth", search: { redirect: undefined }, replace: true });
   }
 
   if (session === undefined) return null;
@@ -36,6 +36,7 @@ function AccountButton() {
     return (
       <Link
         to="/auth"
+        search={{ redirect: undefined }}
         className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
       >
         <User className="size-4" /> Sign in
