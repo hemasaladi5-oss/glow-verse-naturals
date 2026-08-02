@@ -14,7 +14,267 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      favorites: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+          kind: string
+          label: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+          kind: string
+          label?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+          kind?: string
+          label?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      habit_logs: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          log_date: string
+          user_id: string
+          value: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          log_date?: string
+          user_id: string
+          value?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          log_date?: string
+          user_id?: string
+          value?: number
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          age: number | null
+          alcohol: string | null
+          allergies: string | null
+          avatar_url: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          exercise_frequency: string | null
+          full_name: string | null
+          gender: string | null
+          glow_points: number
+          health_conditions: string[]
+          height_cm: number | null
+          id: string
+          medications: string | null
+          onboarded: boolean
+          pregnancy: boolean
+          screen_time_hours: number | null
+          skin_goals: string[]
+          skin_type: string | null
+          sleep_hours: number | null
+          smoking: string | null
+          stress_level: string | null
+          sun_exposure: string | null
+          time_zone: string | null
+          updated_at: string
+          water_intake_l: number | null
+          weight_kg: number | null
+        }
+        Insert: {
+          age?: number | null
+          alcohol?: string | null
+          allergies?: string | null
+          avatar_url?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          exercise_frequency?: string | null
+          full_name?: string | null
+          gender?: string | null
+          glow_points?: number
+          health_conditions?: string[]
+          height_cm?: number | null
+          id: string
+          medications?: string | null
+          onboarded?: boolean
+          pregnancy?: boolean
+          screen_time_hours?: number | null
+          skin_goals?: string[]
+          skin_type?: string | null
+          sleep_hours?: number | null
+          smoking?: string | null
+          stress_level?: string | null
+          sun_exposure?: string | null
+          time_zone?: string | null
+          updated_at?: string
+          water_intake_l?: number | null
+          weight_kg?: number | null
+        }
+        Update: {
+          age?: number | null
+          alcohol?: string | null
+          allergies?: string | null
+          avatar_url?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          exercise_frequency?: string | null
+          full_name?: string | null
+          gender?: string | null
+          glow_points?: number
+          health_conditions?: string[]
+          height_cm?: number | null
+          id?: string
+          medications?: string | null
+          onboarded?: boolean
+          pregnancy?: boolean
+          screen_time_hours?: number | null
+          skin_goals?: string[]
+          skin_type?: string | null
+          sleep_hours?: number | null
+          smoking?: string | null
+          stress_level?: string | null
+          sun_exposure?: string | null
+          time_zone?: string | null
+          updated_at?: string
+          water_intake_l?: number | null
+          weight_kg?: number | null
+        }
+        Relationships: []
+      }
+      reminders: {
+        Row: {
+          enabled: boolean
+          id: string
+          kind: string
+          times: string[]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          enabled?: boolean
+          id?: string
+          kind: string
+          times?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          enabled?: boolean
+          id?: string
+          kind?: string
+          times?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      scans: {
+        Row: {
+          created_at: string
+          health_score: number | null
+          id: string
+          image_url: string | null
+          result: Json
+          skin_type: string | null
+          summary: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          health_score?: number | null
+          id?: string
+          image_url?: string | null
+          result?: Json
+          skin_type?: string | null
+          summary?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          health_score?: number | null
+          id?: string
+          image_url?: string | null
+          result?: Json
+          skin_type?: string | null
+          summary?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      streaks: {
+        Row: {
+          current_count: number
+          id: string
+          kind: string
+          last_date: string | null
+          longest_count: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          current_count?: number
+          id?: string
+          kind: string
+          last_date?: string | null
+          longest_count?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          current_count?: number
+          id?: string
+          kind?: string
+          last_date?: string | null
+          longest_count?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      task_completions: {
+        Row: {
+          created_at: string
+          day_date: string
+          id: string
+          task_key: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          day_date?: string
+          id?: string
+          task_key: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          day_date?: string
+          id?: string
+          task_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
