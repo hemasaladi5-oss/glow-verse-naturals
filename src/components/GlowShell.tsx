@@ -55,6 +55,12 @@ function AccountButton() {
         <User className="size-4" />
         <span className="hidden sm:inline">Profile</span>
       </Link>
+      <Link
+        to="/progress"
+        className="hidden rounded-full border border-border px-3 py-2 text-sm font-semibold hover:bg-muted sm:inline-flex"
+      >
+        Progress
+      </Link>
       <button
         onClick={signOut}
         aria-label="Sign out"
