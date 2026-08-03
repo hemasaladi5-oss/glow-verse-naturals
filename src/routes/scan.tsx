@@ -353,6 +353,62 @@ function ScanPage() {
           )}
         </div>
       </div>
+
+      {result?.therapyPlan ? (
+        <section className="mt-8">
+          <SectionTitle
+            eyebrow="Your natural therapy plan"
+            title="Kitchen-first routine built from your scan"
+            subtitle={result.therapyPlan.timeline}
+          />
+          <div className="grid gap-4 md:grid-cols-3">
+            <PlanList title="Morning ritual" items={result.therapyPlan.morning} />
+            <PlanList title="Night ritual" items={result.therapyPlan.night} />
+            <PlanList title="Weekly ritual" items={result.therapyPlan.weekly} />
+          </div>
+
+          {result.therapyPlan.remedies?.length ? (
+            <div className="mt-5 grid gap-5 md:grid-cols-2">
+              {result.therapyPlan.remedies.map((item, index) => (
+                <RemedyCard key={item.title} remedy={toRemedy(item, index)} />
+              ))}
+            </div>
+          ) : null}
+
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
+            <PlanList title="Eat for glow" items={result.therapyPlan.foods} />
+            <PlanList title="Gently reduce" items={result.therapyPlan.avoid} />
+            <PlanList title="Face yoga & massage" items={result.therapyPlan.faceYoga} />
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-4 text-sm">
+            {result.therapyPlan.waterLitres ? (
+              <span className="rounded-full bg-muted px-4 py-2">
+                💧 {result.therapyPlan.waterLitres} L water daily
+              </span>
+            ) : null}
+            {result.therapyPlan.sleepHours ? (
+              <span className="rounded-full bg-muted px-4 py-2">
+                😴 {result.therapyPlan.sleepHours} h sleep
+              </span>
+            ) : null}
+            <Link
+              to="/programs"
+              className="rounded-full gradient-primary px-4 py-2 font-semibold text-primary-foreground"
+            >
+              Start a glow program
+            </Link>
+          </div>
+
+          {result.therapyPlan.affirmation ? (
+            <p className="mt-5 glow-card p-5 font-display text-lg">
+              “{result.therapyPlan.affirmation}”
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      <Disclaimer />
     </GlowShell>
   );
 }
