@@ -77,7 +77,7 @@ function toRemedy(
   };
 }
 
-function PlanList({ title, items }: { title: string; items?: string[] }) {
+function PlanList({ title, items }: { title: string; items?: string[] | undefined }) {
   if (!items?.length) return null;
   return (
     <div className="rounded-2xl bg-muted/60 p-4 text-sm">
