@@ -359,7 +359,7 @@ function ScanPage() {
           <SectionTitle
             eyebrow="Your natural therapy plan"
             title="Kitchen-first routine built from your scan"
-            subtitle={result.therapyPlan.timeline}
+            subtitle={result.therapyPlan.timeline ?? "Follow this gently and consistently."}
           />
           <div className="grid gap-4 md:grid-cols-3">
             <PlanList title="Morning ritual" items={result.therapyPlan.morning} />
