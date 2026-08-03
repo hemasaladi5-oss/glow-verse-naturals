@@ -16,6 +16,7 @@ import { Route as AyurvedaRouteImport } from './routes/ayurveda'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as HacksRouteImport } from './routes/hacks'
 import { Route as HealingRouteImport } from './routes/healing'
+import { Route as IngredientsRouteImport } from './routes/ingredients'
 import { Route as NutritionRouteImport } from './routes/nutrition'
 import { Route as ProgramsRouteImport } from './routes/programs'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -57,6 +58,11 @@ const HacksRoute = HacksRouteImport.update({
 const HealingRoute = HealingRouteImport.update({
   id: '/healing',
   path: '/healing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IngredientsRoute = IngredientsRouteImport.update({
+  id: '/ingredients',
+  path: '/ingredients',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NutritionRoute = NutritionRouteImport.update({
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/chat': typeof ChatRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
+  '/ingredients': typeof IngredientsRoute
   '/nutrition': typeof NutritionRoute
   '/programs': typeof ProgramsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/chat': typeof ChatRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
+  '/ingredients': typeof IngredientsRoute
   '/nutrition': typeof NutritionRoute
   '/programs': typeof ProgramsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/chat': typeof ChatRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
+  '/ingredients': typeof IngredientsRoute
   '/nutrition': typeof NutritionRoute
   '/programs': typeof ProgramsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -159,6 +168,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/hacks'
     | '/healing'
+    | '/ingredients'
     | '/nutrition'
     | '/programs'
     | '/reset-password'
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/hacks'
     | '/healing'
+    | '/ingredients'
     | '/nutrition'
     | '/programs'
     | '/reset-password'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/hacks'
     | '/healing'
+    | '/ingredients'
     | '/nutrition'
     | '/programs'
     | '/reset-password'
@@ -210,6 +222,7 @@ export interface RootRouteChildren {
   ChatRoute: typeof ChatRoute
   HacksRoute: typeof HacksRoute
   HealingRoute: typeof HealingRoute
+  IngredientsRoute: typeof IngredientsRoute
   NutritionRoute: typeof NutritionRoute
   ProgramsRoute: typeof ProgramsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -267,6 +280,13 @@ declare module '@tanstack/react-router' {
       path: '/healing'
       fullPath: '/healing'
       preLoaderRoute: typeof HealingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ingredients': {
+      id: '/ingredients'
+      path: '/ingredients'
+      fullPath: '/ingredients'
+      preLoaderRoute: typeof IngredientsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nutrition': {
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChatRoute: ChatRoute,
   HacksRoute: HacksRoute,
   HealingRoute: HealingRoute,
+  IngredientsRoute: IngredientsRoute,
   NutritionRoute: NutritionRoute,
   ProgramsRoute: ProgramsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
