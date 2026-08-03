@@ -1,8 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Camera, Loader2, RefreshCcw, ScanFace, ShieldAlert } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { GlowShell, SectionTitle } from "@/components/GlowShell";
+import { Disclaimer } from "@/components/GlowUI";
+import { RemedyCard } from "@/components/RemedyCard";
+import { useSaveScan, useSession } from "@/lib/glow-db";
+import type { Remedy } from "@/lib/glow-data";
 
 export const Route = createFileRoute("/scan")({
   head: () => ({
@@ -30,8 +34,67 @@ type ScanResult = {
   concerns?: { name: string; severity: string; areas: string[]; why: string }[];
   lifestyleFactors?: string[];
   naturalFocus?: string[];
+  therapyPlan?: {
+    morning?: string[];
+    night?: string[];
+    weekly?: string[];
+    remedies?: {
+      title: string;
+      ingredients?: string[];
+      preparation?: string;
+      application?: string;
+      frequency?: string;
+      benefits?: string;
+      skinTypes?: string[];
+    }[];
+    foods?: string[];
+    avoid?: string[];
+    faceYoga?: string[];
+    waterLitres?: number;
+    sleepHours?: number;
+    timeline?: string;
+    affirmation?: string;
+  };
   error?: string;
 };
+
+function toRemedy(
+  item: NonNullable<NonNullable<ScanResult["therapyPlan"]>["remedies"]>[number],
+  index: number,
+): Remedy {
+  return {
+    id: `scan-remedy-${index}`,
+    title: item.title,
+    category: "Face Pack",
+    concerns: [],
+    skinTypes: item.skinTypes ?? ["All skin types"],
+    ingredients: item.ingredients ?? [],
+    preparation: item.preparation ?? "Mix into a smooth paste.",
+    application: item.application ?? "Apply on clean skin, rinse with cool water.",
+    frequency: item.frequency ?? "2 times a week",
+    benefits: item.benefits ?? "Supports a natural, healthy glow.",
+    time: "10 min",
+  };
+}
+
+function PlanList({ title, items }: { title: string; items?: string[] | undefined }) {
+  if (!items?.length) return null;
+  return (
+    <div className="rounded-2xl bg-muted/60 p-4 text-sm">
+      <p className="font-semibold">{title}</p>
+      <ul className="mt-2 space-y-1 text-muted-foreground">
+        {items.map((item) => (
+          <li key={item} className="flex gap-2">
+            <span aria-hidden className="text-primary">
+              •
+            </span>
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function ScanPage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -40,6 +103,19 @@ function ScanPage() {
   const [error, setError] = useState<string | null>(null);
   const [shot, setShot] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
+  const session = useSession();
+  const saveScan = useSaveScan();
+
+  useEffect(() => {
+    if (!result || !session) return;
+    saveScan.mutate({
+      ...(result.skinType ? { skinType: result.skinType } : {}),
+      ...(typeof result.healthScore === "number" ? { healthScore: result.healthScore } : {}),
+      ...(result.summary ? { summary: result.summary } : {}),
+      result,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result, Boolean(session)]);
 
   const startCamera = useCallback(async () => {
     setError(null);
@@ -234,6 +310,14 @@ function ScanPage() {
                   Ask Glow Bestie about this
                 </Link>
               </div>
+              {!session ? (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  <Link to="/auth" search={{ redirect: undefined }} className="font-semibold text-primary">
+                    Sign in
+                  </Link>{" "}
+                  to save this scan and track your skin score over time.
+                </p>
+              ) : null}
             </div>
           ) : (
             <div className="text-sm text-muted-foreground">
@@ -269,6 +353,62 @@ function ScanPage() {
           )}
         </div>
       </div>
+
+      {result?.therapyPlan ? (
+        <section className="mt-8">
+          <SectionTitle
+            eyebrow="Your natural therapy plan"
+            title="Kitchen-first routine built from your scan"
+            subtitle={result.therapyPlan.timeline ?? "Follow this gently and consistently."}
+          />
+          <div className="grid gap-4 md:grid-cols-3">
+            <PlanList title="Morning ritual" items={result.therapyPlan.morning} />
+            <PlanList title="Night ritual" items={result.therapyPlan.night} />
+            <PlanList title="Weekly ritual" items={result.therapyPlan.weekly} />
+          </div>
+
+          {result.therapyPlan.remedies?.length ? (
+            <div className="mt-5 grid gap-5 md:grid-cols-2">
+              {result.therapyPlan.remedies.map((item, index) => (
+                <RemedyCard key={item.title} remedy={toRemedy(item, index)} />
+              ))}
+            </div>
+          ) : null}
+
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
+            <PlanList title="Eat for glow" items={result.therapyPlan.foods} />
+            <PlanList title="Gently reduce" items={result.therapyPlan.avoid} />
+            <PlanList title="Face yoga & massage" items={result.therapyPlan.faceYoga} />
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-4 text-sm">
+            {result.therapyPlan.waterLitres ? (
+              <span className="rounded-full bg-muted px-4 py-2">
+                💧 {result.therapyPlan.waterLitres} L water daily
+              </span>
+            ) : null}
+            {result.therapyPlan.sleepHours ? (
+              <span className="rounded-full bg-muted px-4 py-2">
+                😴 {result.therapyPlan.sleepHours} h sleep
+              </span>
+            ) : null}
+            <Link
+              to="/programs"
+              className="rounded-full gradient-primary px-4 py-2 font-semibold text-primary-foreground"
+            >
+              Start a glow program
+            </Link>
+          </div>
+
+          {result.therapyPlan.affirmation ? (
+            <p className="mt-5 glow-card p-5 font-display text-lg">
+              “{result.therapyPlan.affirmation}”
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      <Disclaimer />
     </GlowShell>
   );
 }

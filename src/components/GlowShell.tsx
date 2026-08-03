@@ -12,6 +12,8 @@ const navItems = [
   { to: "/scan", label: "Face Scan" },
   { to: "/healing", label: "Healing Plan" },
   { to: "/ayurveda", label: "Ayurveda" },
+  { to: "/face-yoga", label: "Face Yoga" },
+  { to: "/ingredients", label: "Ingredients" },
   { to: "/nutrition", label: "Glow Within" },
   { to: "/programs", label: "Programs" },
   { to: "/hacks", label: "Beauty Hacks" },
@@ -52,6 +54,12 @@ function AccountButton() {
       >
         <User className="size-4" />
         <span className="hidden sm:inline">Profile</span>
+      </Link>
+      <Link
+        to="/progress"
+        className="hidden rounded-full border border-border px-3 py-2 text-sm font-semibold hover:bg-muted sm:inline-flex"
+      >
+        Progress
       </Link>
       <button
         onClick={signOut}

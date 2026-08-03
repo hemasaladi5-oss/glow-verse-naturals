@@ -411,3 +411,75 @@ export function useToggleTask(date = todayKey()) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tasks"] }),
   });
 }
+
+/** All completions whose task_key starts with a prefix, across every date. */
+export function usePrefixedCompletions(prefix: string) {
+  const session = useSession();
+  const userId = session?.user.id;
+
+  return useQuery({
+    queryKey: ["prefixed-tasks", userId, prefix],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("task_completions")
+        .select("task_key, day_date")
+        .like("task_key", `${prefix}%`);
+      if (error) throw error;
+      return (data ?? []) as unknown as { task_key: string; day_date: string }[];
+    },
+  });
+}
+
+/** Marks/unmarks any keyed task and awards glow points on completion. */
+export function useMarkTask() {
+  const session = useSession();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      taskKey,
+      on,
+      points = 5,
+    }: {
+      taskKey: string;
+      on: boolean;
+      points?: number;
+    }) => {
+      const userId = session?.user.id;
+      if (!userId) throw new Error("Not signed in");
+      const today = todayKey();
+
+      if (on) {
+        const { error } = await supabase
+          .from("task_completions")
+          .upsert(
+            { user_id: userId, task_key: taskKey, day_date: today },
+            { onConflict: "user_id,task_key,day_date" },
+          );
+        if (error) throw error;
+
+        if (points > 0) {
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("glow_points")
+            .eq("id", userId)
+            .maybeSingle();
+          const next = ((profile as { glow_points?: number } | null)?.glow_points ?? 0) + points;
+          await supabase.from("profiles").update({ glow_points: next }).eq("id", userId);
+        }
+      } else {
+        const { error } = await supabase
+          .from("task_completions")
+          .delete()
+          .eq("task_key", taskKey);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["prefixed-tasks"] });
+      void queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
+    },
+  });
+}

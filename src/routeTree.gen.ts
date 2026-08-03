@@ -14,14 +14,17 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AyurvedaRouteImport } from './routes/ayurveda'
 import { Route as ChatRouteImport } from './routes/chat'
+import { Route as FaceYogaRouteImport } from './routes/face-yoga'
 import { Route as HacksRouteImport } from './routes/hacks'
 import { Route as HealingRouteImport } from './routes/healing'
+import { Route as IngredientsRouteImport } from './routes/ingredients'
 import { Route as NutritionRouteImport } from './routes/nutrition'
 import { Route as ProgramsRouteImport } from './routes/programs'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiScanRouteImport } from './routes/api/scan'
 
@@ -49,6 +52,11 @@ const ChatRoute = ChatRouteImport.update({
   path: '/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaceYogaRoute = FaceYogaRouteImport.update({
+  id: '/face-yoga',
+  path: '/face-yoga',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HacksRoute = HacksRouteImport.update({
   id: '/hacks',
   path: '/hacks',
@@ -57,6 +65,11 @@ const HacksRoute = HacksRouteImport.update({
 const HealingRoute = HealingRouteImport.update({
   id: '/healing',
   path: '/healing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IngredientsRoute = IngredientsRouteImport.update({
+  id: '/ingredients',
+  path: '/ingredients',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NutritionRoute = NutritionRouteImport.update({
@@ -89,6 +102,11 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProgressRoute = AuthenticatedProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
@@ -105,14 +123,17 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/ayurveda': typeof AyurvedaRoute
   '/chat': typeof ChatRoute
+  '/face-yoga': typeof FaceYogaRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
+  '/ingredients': typeof IngredientsRoute
   '/nutrition': typeof NutritionRoute
   '/programs': typeof ProgramsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/scan': typeof ScanRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
   '/api/scan': typeof ApiScanRoute
 }
@@ -121,14 +142,17 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/ayurveda': typeof AyurvedaRoute
   '/chat': typeof ChatRoute
+  '/face-yoga': typeof FaceYogaRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
+  '/ingredients': typeof IngredientsRoute
   '/nutrition': typeof NutritionRoute
   '/programs': typeof ProgramsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/scan': typeof ScanRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
   '/api/scan': typeof ApiScanRoute
 }
@@ -139,14 +163,17 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/ayurveda': typeof AyurvedaRoute
   '/chat': typeof ChatRoute
+  '/face-yoga': typeof FaceYogaRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
+  '/ingredients': typeof IngredientsRoute
   '/nutrition': typeof NutritionRoute
   '/programs': typeof ProgramsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/scan': typeof ScanRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
   '/api/scan': typeof ApiScanRoute
 }
@@ -157,14 +184,17 @@ export interface FileRouteTypes {
     | '/auth'
     | '/ayurveda'
     | '/chat'
+    | '/face-yoga'
     | '/hacks'
     | '/healing'
+    | '/ingredients'
     | '/nutrition'
     | '/programs'
     | '/reset-password'
     | '/scan'
     | '/onboarding'
     | '/profile'
+    | '/progress'
     | '/api/chat'
     | '/api/scan'
   fileRoutesByTo: FileRoutesByTo
@@ -173,14 +203,17 @@ export interface FileRouteTypes {
     | '/auth'
     | '/ayurveda'
     | '/chat'
+    | '/face-yoga'
     | '/hacks'
     | '/healing'
+    | '/ingredients'
     | '/nutrition'
     | '/programs'
     | '/reset-password'
     | '/scan'
     | '/onboarding'
     | '/profile'
+    | '/progress'
     | '/api/chat'
     | '/api/scan'
   id:
@@ -190,14 +223,17 @@ export interface FileRouteTypes {
     | '/auth'
     | '/ayurveda'
     | '/chat'
+    | '/face-yoga'
     | '/hacks'
     | '/healing'
+    | '/ingredients'
     | '/nutrition'
     | '/programs'
     | '/reset-password'
     | '/scan'
     | '/_authenticated/onboarding'
     | '/_authenticated/profile'
+    | '/_authenticated/progress'
     | '/api/chat'
     | '/api/scan'
   fileRoutesById: FileRoutesById
@@ -208,8 +244,10 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   AyurvedaRoute: typeof AyurvedaRoute
   ChatRoute: typeof ChatRoute
+  FaceYogaRoute: typeof FaceYogaRoute
   HacksRoute: typeof HacksRoute
   HealingRoute: typeof HealingRoute
+  IngredientsRoute: typeof IngredientsRoute
   NutritionRoute: typeof NutritionRoute
   ProgramsRoute: typeof ProgramsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -255,6 +293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/face-yoga': {
+      id: '/face-yoga'
+      path: '/face-yoga'
+      fullPath: '/face-yoga'
+      preLoaderRoute: typeof FaceYogaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hacks': {
       id: '/hacks'
       path: '/hacks'
@@ -267,6 +312,13 @@ declare module '@tanstack/react-router' {
       path: '/healing'
       fullPath: '/healing'
       preLoaderRoute: typeof HealingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ingredients': {
+      id: '/ingredients'
+      path: '/ingredients'
+      fullPath: '/ingredients'
+      preLoaderRoute: typeof IngredientsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nutrition': {
@@ -311,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/progress': {
+      id: '/_authenticated/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof AuthenticatedProgressRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
@@ -331,11 +390,13 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedProgressRoute: typeof AuthenticatedProgressRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedProgressRoute: AuthenticatedProgressRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -347,8 +408,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   AyurvedaRoute: AyurvedaRoute,
   ChatRoute: ChatRoute,
+  FaceYogaRoute: FaceYogaRoute,
   HacksRoute: HacksRoute,
   HealingRoute: HealingRoute,
+  IngredientsRoute: IngredientsRoute,
   NutritionRoute: NutritionRoute,
   ProgramsRoute: ProgramsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
