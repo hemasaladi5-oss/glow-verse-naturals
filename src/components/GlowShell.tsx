@@ -12,6 +12,8 @@ const navItems = [
   { to: "/scan", label: "Face Scan" },
   { to: "/healing", label: "Healing Plan" },
   { to: "/ayurveda", label: "Ayurveda" },
+  { to: "/face-yoga", label: "Face Yoga" },
+  { to: "/ingredients", label: "Ingredients" },
   { to: "/nutrition", label: "Glow Within" },
   { to: "/programs", label: "Programs" },
   { to: "/hacks", label: "Beauty Hacks" },
