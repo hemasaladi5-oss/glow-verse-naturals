@@ -71,7 +71,7 @@ export function GlowPopup({
 }: {
   open: boolean;
   title: string;
-  message?: string;
+  message?: string | undefined;
   emoji?: string;
   onClose: () => void;
 }) {
