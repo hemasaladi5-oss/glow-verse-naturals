@@ -16,9 +16,30 @@ Return ONLY valid JSON, no markdown fence, with this shape:
       "why": "short natural-care explanation" }
   ],
   "lifestyleFactors": ["Stress", "Dehydration", "Lack of sleep", "Diet"],
-  "naturalFocus": ["Aloe Vera", "Turmeric"]
+  "naturalFocus": ["Aloe Vera", "Turmeric"],
+  "therapyPlan": {
+    "morning": ["3-5 short natural steps"],
+    "night": ["3-5 short natural steps"],
+    "weekly": ["1-3 weekly rituals"],
+    "remedies": [
+      { "title": "Remedy name",
+        "ingredients": ["1 tsp turmeric", "2 tsp curd"],
+        "preparation": "how to mix",
+        "application": "how to apply and how long",
+        "frequency": "e.g. twice a week",
+        "benefits": "why it helps this concern",
+        "skinTypes": ["Oily"] }
+    ],
+    "foods": ["glow foods to eat"],
+    "avoid": ["habits or foods to reduce"],
+    "faceYoga": ["1-3 face yoga or massage moves"],
+    "waterLitres": 2.5,
+    "sleepHours": 8,
+    "timeline": "e.g. visible change in 3-4 weeks",
+    "affirmation": "one warm line"
+  }
 }
-Include 2-5 concerns. If the image has no visible face, return {"error":"no_face"}.`;
+Include 2-5 concerns and 2-4 remedies, all natural/Ayurvedic/homemade — never chemical or branded products. If the image has no visible face, return {"error":"no_face"}.`;
 
 export const Route = createFileRoute("/api/scan")({
   server: {
