@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 
+import { rewardForStreak } from "./glow-rewards";
 import { todayKey } from "./wellness";
 
 export type Profile = {
@@ -34,6 +35,8 @@ export type Profile = {
   pregnancy: boolean;
   glow_points: number;
   onboarded: boolean;
+  last_reward_date: string | null;
+  reward_streak: number;
 };
 
 export type ScanRow = {
