@@ -84,9 +84,11 @@ export type Database = {
           health_conditions: string[]
           height_cm: number | null
           id: string
+          last_reward_date: string | null
           medications: string | null
           onboarded: boolean
           pregnancy: boolean
+          reward_streak: number
           screen_time_hours: number | null
           skin_goals: string[]
           skin_type: string | null
@@ -114,9 +116,11 @@ export type Database = {
           health_conditions?: string[]
           height_cm?: number | null
           id: string
+          last_reward_date?: string | null
           medications?: string | null
           onboarded?: boolean
           pregnancy?: boolean
+          reward_streak?: number
           screen_time_hours?: number | null
           skin_goals?: string[]
           skin_type?: string | null
@@ -144,9 +148,11 @@ export type Database = {
           health_conditions?: string[]
           height_cm?: number | null
           id?: string
+          last_reward_date?: string | null
           medications?: string | null
           onboarded?: boolean
           pregnancy?: boolean
+          reward_streak?: number
           screen_time_hours?: number | null
           skin_goals?: string[]
           skin_type?: string | null
