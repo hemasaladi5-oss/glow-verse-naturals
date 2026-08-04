@@ -152,6 +152,48 @@ export function useSaveScan() {
 
 export type HabitLog = { log_date: string; kind: string; value: number };
 
+/** Daily login reward: claim once a day, streak continues if yesterday was claimed. */
+export function useDailyReward() {
+  const session = useSession();
+  const queryClient = useQueryClient();
+  const { data: profile } = useProfile();
+
+  const today = todayKey();
+  const claimedToday = profile?.last_reward_date === today;
+  const pendingStreak =
+    profile?.last_reward_date === todayKey(new Date(Date.now() - 86_400_000))
+      ? (profile?.reward_streak ?? 0) + 1
+      : 1;
+  const streak = claimedToday ? (profile?.reward_streak ?? 1) : pendingStreak;
+  const reward = rewardForStreak(streak);
+
+  const claim = useMutation({
+    mutationFn: async () => {
+      const userId = session?.user.id;
+      if (!userId) throw new Error("Not signed in");
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          last_reward_date: today,
+          reward_streak: pendingStreak,
+          glow_points: (profile?.glow_points ?? 0) + reward.points,
+        })
+        .eq("id", userId);
+      if (error) throw error;
+      return reward;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["profile"] }),
+  });
+
+  return {
+    ready: Boolean(profile),
+    claimedToday,
+    streak,
+    reward,
+    claim,
+  };
+}
+
 export function useHabitLogs(days = 30) {
   const session = useSession();
   const userId = session?.user.id;
