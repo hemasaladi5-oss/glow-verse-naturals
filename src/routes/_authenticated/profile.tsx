@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Award, Droplets, Flame, Moon, Pencil, Save } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Award, Droplets, Flame, HeartPulse, Moon, Pencil, Save } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { GlowShell, SectionTitle } from "@/components/GlowShell";
 import { Disclaimer, ProgressRing, StatTile } from "@/components/GlowUI";
 import { badgeFor, badges } from "@/lib/glow-extra";
+import { focusFor, pregnancyNote } from "@/lib/health-personalization";
 import { useFavorites, useProfile, useScans, useStreaks, useUpdateProfile } from "@/lib/glow-db";
 import {
   bmi,
@@ -63,6 +65,8 @@ function ProfilePage() {
   const points = profile?.glow_points ?? 0;
   const badge = badgeFor(points);
   const skincareStreak = streaks?.find((item) => item.kind === "skincare")?.current_count ?? 0;
+  const focus = focusFor(profile?.health_conditions);
+  const pregnancy = pregnancyNote(profile?.pregnancy);
 
   async function save() {
     try {
@@ -189,6 +193,49 @@ function ProfilePage() {
         <StatTile label="Water target" value={`${waterTarget} L`} hint="Personal daily goal" />
         <StatTile label="Sleep target" value={`${sleepTarget} h`} hint="Repair window" />
       </div>
+
+      {focus.length > 0 || pregnancy ? (
+        <section className="mt-6">
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <HeartPulse className="size-4 text-primary" /> Personalised for your health context
+          </p>
+          {pregnancy ? (
+            <p className="mt-3 rounded-2xl border border-border/70 bg-muted/60 p-4 text-sm text-muted-foreground">
+              {pregnancy}
+            </p>
+          ) : null}
+          <div className="mt-3 grid gap-4 lg:grid-cols-2">
+            {focus.map((item) => (
+              <article key={item.condition} className="glow-card glow-lift p-5">
+                <p className="font-display text-lg">
+                  {item.emoji} {item.condition}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">{item.why}</p>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3 text-xs">
+                  <div>
+                    <p className="font-semibold">Gentle herbs</p>
+                    <p className="mt-1 text-muted-foreground">{item.herbs.join(", ")}</p>
+                  </div>
+                  <div>
+                    <p className="font-semibold">Eat more</p>
+                    <p className="mt-1 text-muted-foreground">{item.foods.join(", ")}</p>
+                  </div>
+                  <div>
+                    <p className="font-semibold">Go easy on</p>
+                    <p className="mt-1 text-muted-foreground">{item.avoid.join(", ")}</p>
+                  </div>
+                </div>
+                <Link
+                  to="/doctors"
+                  className="mt-3 inline-block text-xs text-primary hover:underline"
+                >
+                  Find a {item.specialist.toLowerCase()} near you →
+                </Link>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <div className="glow-card p-5">
