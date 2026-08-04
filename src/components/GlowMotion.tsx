@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { motivationLines } from "@/lib/ingredient-extra";
 
@@ -45,6 +45,43 @@ export function ChallengeCheck({
         {detail ? <span className="mt-0.5 block text-xs text-muted-foreground">{detail}</span> : null}
       </span>
     </button>
+  );
+}
+
+/** Slim animated progress bar. */
+export function FloatingPetals({ count = 10 }: { count?: number }) {
+  const petals = ["🌸", "🌿", "✨", "🌷"];
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      {Array.from({ length: count }, (_, index) => (
+        <span
+          key={index}
+          className="animate-petal absolute text-lg opacity-40"
+          style={{
+            left: `${(index * 97) % 100}%`,
+            animationDelay: `${index * 1.7}s`,
+            animationDuration: `${14 + (index % 5) * 3}s`,
+          }}
+        >
+          {petals[index % petals.length]}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Sparkle trail shown on hover for premium tappable surfaces. */
+export function SparkleHover({ children }: { children: ReactNode }) {
+  return (
+    <span className="group/sparkle relative inline-block">
+      {children}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-2 -top-2 text-sm opacity-0 transition-all duration-300 group-hover/sparkle:-translate-y-1 group-hover/sparkle:opacity-100"
+      >
+        ✨
+      </span>
+    </span>
   );
 }
 

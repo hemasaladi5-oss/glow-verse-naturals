@@ -14,6 +14,8 @@ import {
 import { useMemo, useState } from "react";
 
 import hero from "@/assets/hero-natural.jpg";
+import { DailyReward } from "@/components/DailyReward";
+import { FloatingPetals, MotivationNudge } from "@/components/GlowMotion";
 import { GlowShell, SectionTitle } from "@/components/GlowShell";
 import {
   challenges,
@@ -75,6 +77,8 @@ function Dashboard() {
 
   return (
     <GlowShell>
+      <FloatingPetals />
+      <MotivationNudge />
       <section className="glow-card overflow-hidden">
         <div className="grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="p-6 sm:p-9">
@@ -138,6 +142,8 @@ function Dashboard() {
           </div>
         </div>
       </section>
+
+      <DailyReward />
 
       <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="glow-card glow-lift p-5">

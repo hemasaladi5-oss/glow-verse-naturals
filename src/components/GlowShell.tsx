@@ -18,6 +18,7 @@ const navItems = [
   { to: "/programs", label: "Programs" },
   { to: "/hacks", label: "Beauty Hacks" },
   { to: "/chat", label: "AI Friend" },
+  { to: "/doctors", label: "Find a Doctor" },
 ] as const;
 
 function AccountButton() {

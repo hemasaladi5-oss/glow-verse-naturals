@@ -270,3 +270,30 @@
 @utility animate-pop {
   animation: pop-in 0.35s ease-out both;
 }
+
+@keyframes petal-drift {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(6vw, 110vh, 0) rotate(360deg);
+  }
+}
+
+@utility animate-petal {
+  animation: petal-drift 18s linear infinite;
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@utility animate-shimmer {
+  background-size: 200% 100%;
+  animation: shimmer-sweep 2.4s linear infinite;
+}
