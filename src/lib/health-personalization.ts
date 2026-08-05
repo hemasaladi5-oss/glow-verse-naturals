@@ -114,7 +114,14 @@ const FOCUS: HealthFocus[] = [
 ];
 
 export function focusFor(conditions: string[] | null | undefined) {
-  const list = conditions ?? [];
+  // Legacy profiles stored a combined "PCOS / PCOD" and lowercase "Thyroid disorder".
+  const list = (conditions ?? []).flatMap((item) =>
+    item === "PCOS / PCOD"
+      ? ["PCOS", "PCOD"]
+      : item === "Thyroid disorder"
+        ? ["Thyroid Disorder"]
+        : [item],
+  );
   return FOCUS.filter((item) => list.includes(item.condition));
 }
 
