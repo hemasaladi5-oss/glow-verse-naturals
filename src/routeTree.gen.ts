@@ -15,7 +15,6 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AyurvedaRouteImport } from './routes/ayurveda'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as DoctorsRouteImport } from './routes/doctors'
-import { Route as FaceYogaRouteImport } from './routes/face-yoga'
 import { Route as HacksRouteImport } from './routes/hacks'
 import { Route as HealingRouteImport } from './routes/healing'
 import { Route as IngredientsRouteImport } from './routes/ingredients'
@@ -28,6 +27,7 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiScanRouteImport } from './routes/api/scan'
+import { Route as FaceYogaIndexRouteImport } from './routes/face-yoga.index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -56,11 +56,6 @@ const ChatRoute = ChatRouteImport.update({
 const DoctorsRoute = DoctorsRouteImport.update({
   id: '/doctors',
   path: '/doctors',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FaceYogaRoute = FaceYogaRouteImport.update({
-  id: '/face-yoga',
-  path: '/face-yoga',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HacksRoute = HacksRouteImport.update({
@@ -123,6 +118,11 @@ const ApiScanRoute = ApiScanRouteImport.update({
   path: '/api/scan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaceYogaIndexRoute = FaceYogaIndexRouteImport.update({
+  id: '/face-yoga/',
+  path: '/face-yoga/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -130,7 +130,6 @@ export interface FileRoutesByFullPath {
   '/ayurveda': typeof AyurvedaRoute
   '/chat': typeof ChatRoute
   '/doctors': typeof DoctorsRoute
-  '/face-yoga': typeof FaceYogaRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
   '/ingredients': typeof IngredientsRoute
@@ -143,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
   '/api/scan': typeof ApiScanRoute
+  '/face-yoga/': typeof FaceYogaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -150,7 +150,6 @@ export interface FileRoutesByTo {
   '/ayurveda': typeof AyurvedaRoute
   '/chat': typeof ChatRoute
   '/doctors': typeof DoctorsRoute
-  '/face-yoga': typeof FaceYogaRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
   '/ingredients': typeof IngredientsRoute
@@ -163,6 +162,7 @@ export interface FileRoutesByTo {
   '/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
   '/api/scan': typeof ApiScanRoute
+  '/face-yoga': typeof FaceYogaIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -172,7 +172,6 @@ export interface FileRoutesById {
   '/ayurveda': typeof AyurvedaRoute
   '/chat': typeof ChatRoute
   '/doctors': typeof DoctorsRoute
-  '/face-yoga': typeof FaceYogaRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
   '/ingredients': typeof IngredientsRoute
@@ -185,6 +184,7 @@ export interface FileRoutesById {
   '/_authenticated/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
   '/api/scan': typeof ApiScanRoute
+  '/face-yoga/': typeof FaceYogaIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -194,7 +194,6 @@ export interface FileRouteTypes {
     | '/ayurveda'
     | '/chat'
     | '/doctors'
-    | '/face-yoga'
     | '/hacks'
     | '/healing'
     | '/ingredients'
@@ -207,6 +206,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/api/chat'
     | '/api/scan'
+    | '/face-yoga/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -214,7 +214,6 @@ export interface FileRouteTypes {
     | '/ayurveda'
     | '/chat'
     | '/doctors'
-    | '/face-yoga'
     | '/hacks'
     | '/healing'
     | '/ingredients'
@@ -227,6 +226,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/api/chat'
     | '/api/scan'
+    | '/face-yoga'
   id:
     | '__root__'
     | '/'
@@ -235,7 +235,6 @@ export interface FileRouteTypes {
     | '/ayurveda'
     | '/chat'
     | '/doctors'
-    | '/face-yoga'
     | '/hacks'
     | '/healing'
     | '/ingredients'
@@ -248,6 +247,7 @@ export interface FileRouteTypes {
     | '/_authenticated/progress'
     | '/api/chat'
     | '/api/scan'
+    | '/face-yoga/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -257,7 +257,6 @@ export interface RootRouteChildren {
   AyurvedaRoute: typeof AyurvedaRoute
   ChatRoute: typeof ChatRoute
   DoctorsRoute: typeof DoctorsRoute
-  FaceYogaRoute: typeof FaceYogaRoute
   HacksRoute: typeof HacksRoute
   HealingRoute: typeof HealingRoute
   IngredientsRoute: typeof IngredientsRoute
@@ -267,6 +266,7 @@ export interface RootRouteChildren {
   ScanRoute: typeof ScanRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiScanRoute: typeof ApiScanRoute
+  FaceYogaIndexRoute: typeof FaceYogaIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -311,13 +311,6 @@ declare module '@tanstack/react-router' {
       path: '/doctors'
       fullPath: '/doctors'
       preLoaderRoute: typeof DoctorsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/face-yoga': {
-      id: '/face-yoga'
-      path: '/face-yoga'
-      fullPath: '/face-yoga'
-      preLoaderRoute: typeof FaceYogaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hacks': {
@@ -404,6 +397,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiScanRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/face-yoga/': {
+      id: '/face-yoga/'
+      path: '/face-yoga'
+      fullPath: '/face-yoga/'
+      preLoaderRoute: typeof FaceYogaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -429,7 +429,6 @@ const rootRouteChildren: RootRouteChildren = {
   AyurvedaRoute: AyurvedaRoute,
   ChatRoute: ChatRoute,
   DoctorsRoute: DoctorsRoute,
-  FaceYogaRoute: FaceYogaRoute,
   HacksRoute: HacksRoute,
   HealingRoute: HealingRoute,
   IngredientsRoute: IngredientsRoute,
@@ -439,17 +438,8 @@ const rootRouteChildren: RootRouteChildren = {
   ScanRoute: ScanRoute,
   ApiChatRoute: ApiChatRoute,
   ApiScanRoute: ApiScanRoute,
+  FaceYogaIndexRoute: FaceYogaIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
