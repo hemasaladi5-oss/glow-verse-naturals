@@ -6,6 +6,11 @@ import { toast } from "sonner";
 import { Confetti, Disclaimer } from "@/components/GlowUI";
 import { GlowShell, SectionTitle } from "@/components/GlowShell";
 import { useProfile, useUpdateProfile, type Profile } from "@/lib/glow-db";
+import {
+  MEDICAL_CONDITIONS,
+  MEDICAL_CONDITION_NOTICE,
+  ONBOARDING_CONDITIONS,
+} from "@/lib/health-personalization";
 import { bmi, dailyWaterLitres, recommendedSleepHours } from "@/lib/wellness";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
@@ -43,10 +48,7 @@ const STRESS = ["Low", "Moderate", "High", "Very high"];
 const EXERCISE = ["Daily", "4-6 times a week", "2-3 times a week", "Once a week", "Rarely"];
 const SUN = ["Barely any", "Under 1 hour", "1-3 hours", "More than 3 hours"];
 const YES_NO = ["No", "Occasionally", "Yes"];
-const CONDITIONS = [
-  "PCOS / PCOD",
-  "Thyroid disorder",
-  "Diabetes",
+const SENSITIVITIES = [
   "Vitamin deficiency",
   "Sensitive skin",
   "Food allergies",
