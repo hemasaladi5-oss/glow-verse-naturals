@@ -14,8 +14,6 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AyurvedaRouteImport } from './routes/ayurveda'
 import { Route as ChatRouteImport } from './routes/chat'
-import { Route as DoctorsRouteImport } from './routes/doctors'
-import { Route as FaceYogaRouteImport } from './routes/face-yoga'
 import { Route as HacksRouteImport } from './routes/hacks'
 import { Route as HealingRouteImport } from './routes/healing'
 import { Route as IngredientsRouteImport } from './routes/ingredients'
@@ -28,6 +26,10 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiScanRouteImport } from './routes/api/scan'
+import { Route as DoctorsIndexRouteImport } from './routes/doctors.index'
+import { Route as DoctorsDoctorIdRouteImport } from './routes/doctors.$doctorId'
+import { Route as FaceYogaIndexRouteImport } from './routes/face-yoga.index'
+import { Route as FaceYogaExerciseIdRouteImport } from './routes/face-yoga.$exerciseId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -51,16 +53,6 @@ const AyurvedaRoute = AyurvedaRouteImport.update({
 const ChatRoute = ChatRouteImport.update({
   id: '/chat',
   path: '/chat',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DoctorsRoute = DoctorsRouteImport.update({
-  id: '/doctors',
-  path: '/doctors',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FaceYogaRoute = FaceYogaRouteImport.update({
-  id: '/face-yoga',
-  path: '/face-yoga',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HacksRoute = HacksRouteImport.update({
@@ -123,14 +115,32 @@ const ApiScanRoute = ApiScanRouteImport.update({
   path: '/api/scan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DoctorsIndexRoute = DoctorsIndexRouteImport.update({
+  id: '/doctors/',
+  path: '/doctors/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DoctorsDoctorIdRoute = DoctorsDoctorIdRouteImport.update({
+  id: '/doctors/$doctorId',
+  path: '/doctors/$doctorId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaceYogaIndexRoute = FaceYogaIndexRouteImport.update({
+  id: '/face-yoga/',
+  path: '/face-yoga/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaceYogaExerciseIdRoute = FaceYogaExerciseIdRouteImport.update({
+  id: '/face-yoga/$exerciseId',
+  path: '/face-yoga/$exerciseId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/ayurveda': typeof AyurvedaRoute
   '/chat': typeof ChatRoute
-  '/doctors': typeof DoctorsRoute
-  '/face-yoga': typeof FaceYogaRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
   '/ingredients': typeof IngredientsRoute
@@ -143,14 +153,16 @@ export interface FileRoutesByFullPath {
   '/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
   '/api/scan': typeof ApiScanRoute
+  '/doctors/$doctorId': typeof DoctorsDoctorIdRoute
+  '/face-yoga/$exerciseId': typeof FaceYogaExerciseIdRoute
+  '/doctors/': typeof DoctorsIndexRoute
+  '/face-yoga/': typeof FaceYogaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/ayurveda': typeof AyurvedaRoute
   '/chat': typeof ChatRoute
-  '/doctors': typeof DoctorsRoute
-  '/face-yoga': typeof FaceYogaRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
   '/ingredients': typeof IngredientsRoute
@@ -163,6 +175,10 @@ export interface FileRoutesByTo {
   '/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
   '/api/scan': typeof ApiScanRoute
+  '/doctors/$doctorId': typeof DoctorsDoctorIdRoute
+  '/face-yoga/$exerciseId': typeof FaceYogaExerciseIdRoute
+  '/doctors': typeof DoctorsIndexRoute
+  '/face-yoga': typeof FaceYogaIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -171,8 +187,6 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/ayurveda': typeof AyurvedaRoute
   '/chat': typeof ChatRoute
-  '/doctors': typeof DoctorsRoute
-  '/face-yoga': typeof FaceYogaRoute
   '/hacks': typeof HacksRoute
   '/healing': typeof HealingRoute
   '/ingredients': typeof IngredientsRoute
@@ -185,6 +199,10 @@ export interface FileRoutesById {
   '/_authenticated/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
   '/api/scan': typeof ApiScanRoute
+  '/doctors/$doctorId': typeof DoctorsDoctorIdRoute
+  '/face-yoga/$exerciseId': typeof FaceYogaExerciseIdRoute
+  '/doctors/': typeof DoctorsIndexRoute
+  '/face-yoga/': typeof FaceYogaIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -193,8 +211,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/ayurveda'
     | '/chat'
-    | '/doctors'
-    | '/face-yoga'
     | '/hacks'
     | '/healing'
     | '/ingredients'
@@ -207,14 +223,16 @@ export interface FileRouteTypes {
     | '/progress'
     | '/api/chat'
     | '/api/scan'
+    | '/doctors/$doctorId'
+    | '/face-yoga/$exerciseId'
+    | '/doctors/'
+    | '/face-yoga/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/ayurveda'
     | '/chat'
-    | '/doctors'
-    | '/face-yoga'
     | '/hacks'
     | '/healing'
     | '/ingredients'
@@ -227,6 +245,10 @@ export interface FileRouteTypes {
     | '/progress'
     | '/api/chat'
     | '/api/scan'
+    | '/doctors/$doctorId'
+    | '/face-yoga/$exerciseId'
+    | '/doctors'
+    | '/face-yoga'
   id:
     | '__root__'
     | '/'
@@ -234,8 +256,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/ayurveda'
     | '/chat'
-    | '/doctors'
-    | '/face-yoga'
     | '/hacks'
     | '/healing'
     | '/ingredients'
@@ -248,6 +268,10 @@ export interface FileRouteTypes {
     | '/_authenticated/progress'
     | '/api/chat'
     | '/api/scan'
+    | '/doctors/$doctorId'
+    | '/face-yoga/$exerciseId'
+    | '/doctors/'
+    | '/face-yoga/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -256,8 +280,6 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   AyurvedaRoute: typeof AyurvedaRoute
   ChatRoute: typeof ChatRoute
-  DoctorsRoute: typeof DoctorsRoute
-  FaceYogaRoute: typeof FaceYogaRoute
   HacksRoute: typeof HacksRoute
   HealingRoute: typeof HealingRoute
   IngredientsRoute: typeof IngredientsRoute
@@ -267,6 +289,10 @@ export interface RootRouteChildren {
   ScanRoute: typeof ScanRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiScanRoute: typeof ApiScanRoute
+  DoctorsDoctorIdRoute: typeof DoctorsDoctorIdRoute
+  FaceYogaExerciseIdRoute: typeof FaceYogaExerciseIdRoute
+  DoctorsIndexRoute: typeof DoctorsIndexRoute
+  FaceYogaIndexRoute: typeof FaceYogaIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -304,20 +330,6 @@ declare module '@tanstack/react-router' {
       path: '/chat'
       fullPath: '/chat'
       preLoaderRoute: typeof ChatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/doctors': {
-      id: '/doctors'
-      path: '/doctors'
-      fullPath: '/doctors'
-      preLoaderRoute: typeof DoctorsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/face-yoga': {
-      id: '/face-yoga'
-      path: '/face-yoga'
-      fullPath: '/face-yoga'
-      preLoaderRoute: typeof FaceYogaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hacks': {
@@ -404,6 +416,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiScanRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/doctors/': {
+      id: '/doctors/'
+      path: '/doctors'
+      fullPath: '/doctors/'
+      preLoaderRoute: typeof DoctorsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/doctors/$doctorId': {
+      id: '/doctors/$doctorId'
+      path: '/doctors/$doctorId'
+      fullPath: '/doctors/$doctorId'
+      preLoaderRoute: typeof DoctorsDoctorIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/face-yoga/': {
+      id: '/face-yoga/'
+      path: '/face-yoga'
+      fullPath: '/face-yoga/'
+      preLoaderRoute: typeof FaceYogaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/face-yoga/$exerciseId': {
+      id: '/face-yoga/$exerciseId'
+      path: '/face-yoga/$exerciseId'
+      fullPath: '/face-yoga/$exerciseId'
+      preLoaderRoute: typeof FaceYogaExerciseIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -428,8 +468,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   AyurvedaRoute: AyurvedaRoute,
   ChatRoute: ChatRoute,
-  DoctorsRoute: DoctorsRoute,
-  FaceYogaRoute: FaceYogaRoute,
   HacksRoute: HacksRoute,
   HealingRoute: HealingRoute,
   IngredientsRoute: IngredientsRoute,
@@ -439,6 +477,10 @@ const rootRouteChildren: RootRouteChildren = {
   ScanRoute: ScanRoute,
   ApiChatRoute: ApiChatRoute,
   ApiScanRoute: ApiScanRoute,
+  DoctorsDoctorIdRoute: DoctorsDoctorIdRoute,
+  FaceYogaExerciseIdRoute: FaceYogaExerciseIdRoute,
+  DoctorsIndexRoute: DoctorsIndexRoute,
+  FaceYogaIndexRoute: FaceYogaIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

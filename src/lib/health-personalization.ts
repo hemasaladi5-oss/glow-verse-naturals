@@ -8,26 +8,59 @@ export type HealthFocus = {
   foods: string[];
   avoid: string[];
   specialist: string;
+  hydration?: string;
+  sleep?: string;
+  stress?: string;
+  faceYoga?: string;
 };
+
+/** Shown whenever a user reports a medical condition during onboarding. */
+export const MEDICAL_CONDITION_NOTICE =
+  "These conditions may influence your skin health. GlowVerse AI provides personalized wellness guidance only and does not replace professional medical advice. Please consult a qualified healthcare professional.";
+
+export const ONBOARDING_CONDITIONS = ["PCOS", "PCOD", "Thyroid Disorder", "Diabetes", "None"];
+
+export const MEDICAL_CONDITIONS = ["PCOS", "PCOD", "Thyroid Disorder", "Diabetes"];
 
 const FOCUS: HealthFocus[] = [
   {
-    condition: "PCOS / PCOD",
+    condition: "PCOS",
     emoji: "🌼",
     why: "Hormonal shifts often show up as jawline acne, oiliness and unwanted hair.",
     herbs: ["Spearmint tea", "Neem", "Tulsi", "Manjistha"],
     foods: ["Flaxseed", "Cinnamon water", "Low-GI millets", "Leafy greens"],
     avoid: ["Refined sugar", "Excess dairy", "Deep-fried snacks"],
     specialist: "Gynecologist or endocrinologist",
+    hydration: "Add 0.5 L to your daily target and sip warm water with fennel between meals.",
+    sleep: "Aim for 8–9 hours with a fixed bedtime — irregular sleep worsens hormonal acne.",
+    stress: "10 minutes of slow breathing or yoga nidra daily helps cortisol-driven flares.",
+    faceYoga: "Jawline Lift and Double Chin Reduction target where hormonal puffiness settles.",
   },
   {
-    condition: "Thyroid disorder",
+    condition: "PCOD",
+    emoji: "🌷",
+    why: "Cycle irregularity often pairs with oiliness, jawline breakouts and slow healing.",
+    herbs: ["Spearmint tea", "Shatavari (ask your doctor)", "Tulsi"],
+    foods: ["Flaxseed", "Millets", "Pumpkin seeds", "Seasonal fruit over juice"],
+    avoid: ["Sugary drinks", "Very long gaps between meals", "Crash diets"],
+    specialist: "Gynecologist",
+    hydration: "Keep water steady through the day rather than large amounts at night.",
+    sleep: "8 hours, screens off 45 minutes before bed.",
+    stress: "Gentle walking after dinner plus journaling helps mood and skin.",
+    faceYoga: "Cheek Lift and Face Lymphatic Massage ease fluid retention.",
+  },
+  {
+    condition: "Thyroid Disorder",
     emoji: "🦋",
     why: "Thyroid changes can leave skin dry, dull and slow to heal.",
     herbs: ["Ashwagandha (ask your doctor)", "Coriander water", "Amla"],
     foods: ["Brazil nuts", "Pumpkin seeds", "Cooked greens", "Iodised salt in moderation"],
     avoid: ["Raw cabbage in excess", "Very late dinners", "Crash diets"],
     specialist: "Endocrinologist",
+    hydration: "Warm water through the day suits dryness better than chilled water.",
+    sleep: "8–9 hours; fatigue is common, so protect a consistent wake time.",
+    stress: "Restorative yoga over high-intensity workouts on low-energy days.",
+    faceYoga: "Neck Stretch and Forehead Relaxation for puffiness and tension.",
   },
   {
     condition: "Diabetes",
@@ -37,6 +70,10 @@ const FOCUS: HealthFocus[] = [
     foods: ["Whole grains", "Chia", "Berries", "Plenty of water"],
     avoid: ["Honey-heavy masks eaten as sweets", "Sugary drinks", "Long hot showers"],
     specialist: "Diabetologist or dermatologist",
+    hydration: "Sip regularly — dehydration raises both dryness and blood sugar readings.",
+    sleep: "7–8 hours; poor sleep worsens insulin resistance.",
+    stress: "Post-meal 10-minute walks calm both stress and glucose spikes.",
+    faceYoga: "Face Lymphatic Massage with very light pressure; never on broken skin.",
   },
   {
     condition: "Vitamin deficiency",
@@ -77,7 +114,14 @@ const FOCUS: HealthFocus[] = [
 ];
 
 export function focusFor(conditions: string[] | null | undefined) {
-  const list = conditions ?? [];
+  // Legacy profiles stored a combined "PCOS / PCOD" and lowercase "Thyroid disorder".
+  const list = (conditions ?? []).flatMap((item) =>
+    item === "PCOS / PCOD"
+      ? ["PCOS", "PCOD"]
+      : item === "Thyroid disorder"
+        ? ["Thyroid Disorder"]
+        : [item],
+  );
   return FOCUS.filter((item) => list.includes(item.condition));
 }
 
