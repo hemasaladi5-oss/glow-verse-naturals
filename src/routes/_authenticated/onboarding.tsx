@@ -337,20 +337,49 @@ function Onboarding() {
       title: "Health context",
       body: (
         <div className="space-y-5">
+          <p className="text-base font-medium">
+            Do you have any of the following health conditions that may influence your skin?
+          </p>
           <p className="flex gap-2 rounded-2xl bg-muted/60 p-4 text-sm text-muted-foreground">
             <HeartPulse className="mt-0.5 size-4 shrink-0 text-primary" />
             Optional and private. We use this only to soften or skip ingredients — it is never a
             diagnosis. Please consult a healthcare professional for medical advice.
           </p>
           <div className="flex flex-wrap gap-2">
-            {CONDITIONS.map((item) => (
+            {ONBOARDING_CONDITIONS.map((item) => (
               <Chip
                 key={item}
                 label={item}
                 active={(value.health_conditions ?? []).includes(item)}
-                onClick={() => toggleIn("health_conditions", item)}
+                onClick={() => {
+                  if (item === "None") {
+                    set("health_conditions", []);
+                    return;
+                  }
+                  toggleIn("health_conditions", item);
+                }}
               />
             ))}
+          </div>
+          {(value.health_conditions ?? []).some((item) => MEDICAL_CONDITIONS.includes(item)) ? (
+            <p className="rounded-2xl border border-border/70 bg-primary/10 p-4 text-sm">
+              {MEDICAL_CONDITION_NOTICE}
+            </p>
+          ) : null}
+          <div>
+            <p className="text-sm text-muted-foreground">
+              Any sensitivities we should design your remedies around?
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {SENSITIVITIES.map((item) => (
+                <Chip
+                  key={item}
+                  label={item}
+                  active={(value.health_conditions ?? []).includes(item)}
+                  onClick={() => toggleIn("health_conditions", item)}
+                />
+              ))}
+            </div>
           </div>
           <Field label="Known allergies (food or skincare)">
             <textarea
