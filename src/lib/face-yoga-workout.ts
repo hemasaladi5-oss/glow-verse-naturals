@@ -69,7 +69,7 @@ export const faceYogaWorkout: FaceYogaExercise[] = [
     benefits: ["Tones under the chin", "Improves neck posture", "Reduces submental softness"],
     difficulty: "Intermediate",
     points: 8,
-    tint: "from-violet-200/70 to-lavender-100/60",
+    tint: "from-violet-200/70 to-violet-100/60",
     media: { kind: "svg" },
     steps: [
       { text: "Look straight ahead, shoulders down. Reset your posture.", seconds: 15 },
