@@ -25,7 +25,7 @@ export type ProviderSearchInput = {
   lat?: number;
   lng?: number;
   query?: string;
-  specialty?: ProviderSpecialty;
+  specialty?: ProviderSpecialty | undefined;
 };
 
 export type ProviderDoctor = {

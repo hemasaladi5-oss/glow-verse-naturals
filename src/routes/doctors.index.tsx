@@ -60,7 +60,7 @@ type SearchState =
   | { kind: "idle" }
   | { kind: "loading" }
   | { kind: "error"; message: string }
-  | { kind: "done"; configured: boolean; reason?: string; doctors: ProviderDoctor[] };
+  | { kind: "done"; configured: boolean; reason?: string | undefined; doctors: ProviderDoctor[] };
 
 function DoctorCard({ doctor }: { doctor: ProviderDoctor }) {
   const { data: favorites } = useFavorites();
@@ -189,7 +189,7 @@ function DoctorsIndex() {
     setSearch({ kind: "loading" });
     try {
       const result = await searchProviders({
-        data: { ...input, specialty: filter ?? undefined },
+        data: filter ? { ...input, specialty: filter } : { ...input },
       });
       setSearch({ kind: "done", configured: result.configured, reason: "reason" in result ? result.reason : undefined, doctors: result.doctors });
     } catch {

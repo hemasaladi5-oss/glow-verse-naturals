@@ -1,14 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import { Award, Droplets, Flame, HeartPulse, Moon, Pencil, Save } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
+import { Award, Droplets, Flame, HeartPulse, Moon, Pencil } from "lucide-react";
 
 import { GlowShell, SectionTitle } from "@/components/GlowShell";
 import { Disclaimer, ProgressRing, StatTile } from "@/components/GlowUI";
 import { badgeFor, badges } from "@/lib/glow-extra";
 import { focusFor, pregnancyNote } from "@/lib/health-personalization";
-import { useFavorites, useProfile, useScans, useStreaks, useUpdateProfile } from "@/lib/glow-db";
+import { useFavorites, useProfile, useScans, useStreaks } from "@/lib/glow-db";
 import {
   bmi,
   bmiBand,
@@ -42,9 +40,6 @@ function ProfilePage() {
   const { data: scans } = useScans(10);
   const { data: streaks } = useStreaks();
   const { data: favorites } = useFavorites();
-  const update = useUpdateProfile();
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<{ full_name?: string; city?: string; country?: string }>({});
 
   const bmiValue = bmi(profile?.height_cm, profile?.weight_kg);
   const band = bmiBand(bmiValue);
@@ -68,16 +63,6 @@ function ProfilePage() {
   const focus = focusFor(profile?.health_conditions);
   const pregnancy = pregnancyNote(profile?.pregnancy);
 
-  async function save() {
-    try {
-      await update.mutateAsync(draft);
-      setEditing(false);
-      toast.success("Profile updated ✨");
-    } catch {
-      toast.error("Could not save your changes.");
-    }
-  }
-
   return (
     <GlowShell>
       <SectionTitle
@@ -94,38 +79,19 @@ function ProfilePage() {
                 {(profile?.full_name ?? "G").charAt(0).toUpperCase()}
               </span>
               <div>
-                {editing ? (
-                  <div className="grid gap-2 sm:grid-cols-3">
-                    {(["full_name", "city", "country"] as const).map((key) => (
-                      <input
-                        key={key}
-                        placeholder={key.replace("_", " ")}
-                        defaultValue={profile?.[key] ?? ""}
-                        onChange={(event) =>
-                          setDraft((prev) => ({ ...prev, [key]: event.target.value.slice(0, 80) }))
-                        }
-                        className="rounded-xl border border-border bg-card/70 px-3 py-2 text-sm outline-none focus:border-primary"
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <>
-                    <p className="text-lg font-semibold">{profile?.full_name ?? "Glow bestie"}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {[profile?.city, profile?.country].filter(Boolean).join(", ") || "—"} ·{" "}
-                      {profile?.skin_type ?? "Skin type not set"}
-                    </p>
-                  </>
-                )}
+                <p className="text-lg font-semibold">{profile?.full_name ?? "Glow bestie"}</p>
+                <p className="text-sm text-muted-foreground">
+                  {[profile?.city, profile?.country].filter(Boolean).join(", ") || "—"} ·{" "}
+                  {profile?.skin_type ?? "Skin type not set"}
+                </p>
               </div>
             </div>
-            <button
-              onClick={() => (editing ? void save() : setEditing(true))}
+            <Link
+              to="/profile-edit"
               className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
             >
-              {editing ? <Save className="size-4" /> : <Pencil className="size-4" />}
-              {editing ? "Save" : "Edit"}
-            </button>
+              <Pencil className="size-4" /> Edit profile
+            </Link>
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
