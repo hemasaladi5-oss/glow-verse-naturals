@@ -1,7 +1,9 @@
 import { Clock, Droplets, Leaf, Sparkles } from "lucide-react";
 
+import { IngredientChip } from "@/components/IngredientChip";
 import type { Remedy } from "@/lib/glow-data";
 import { ingredients } from "@/lib/glow-extra";
+import { imageForIngredient } from "@/lib/ingredient-images";
 
 function difficultyFor(remedy: Remedy) {
   const count = remedy.ingredients.length;
@@ -24,15 +26,20 @@ export function RemedyCard({ remedy, timeline }: { remedy: Remedy; timeline?: st
         <div className="flex -space-x-2">
           {remedy.ingredients.slice(0, 4).map((name, index) => {
             const match = tintFor(name);
+            const image = imageForIngredient(name);
             return (
               <span
                 key={name}
                 style={{ animationDelay: `${index * 220}ms` }}
-                className={`animate-float grid size-10 place-items-center rounded-full border border-white/50 bg-gradient-to-br text-lg shadow-[var(--shadow-soft)] ${
+                className={`animate-float grid size-10 place-items-center overflow-hidden rounded-full border border-white/50 bg-gradient-to-br text-lg shadow-[var(--shadow-soft)] ${
                   match?.tint ?? "from-primary/25 to-secondary/25"
                 }`}
               >
-                {match?.emoji ?? "🌿"}
+                {image ? (
+                  <img src={image} alt={match?.name ?? name} loading="lazy" className="size-full object-cover" />
+                ) : (
+                  match?.emoji ?? "🌿"
+                )}
               </span>
             );
           })}
@@ -58,9 +65,7 @@ export function RemedyCard({ remedy, timeline }: { remedy: Remedy; timeline?: st
 
         <div className="flex flex-wrap gap-1.5">
           {remedy.ingredients.map((item) => (
-            <span key={item} className="rounded-full bg-primary/10 px-2.5 py-1 text-xs text-primary">
-              {item}
-            </span>
+            <IngredientChip key={item} label={item} />
           ))}
         </div>
 
