@@ -23,6 +23,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedProfileEditRouteImport } from './routes/_authenticated/profile-edit'
 import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiProjectionRouteImport } from './routes/api/projection'
@@ -101,6 +102,12 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProfileEditRoute =
+  AuthenticatedProfileEditRouteImport.update({
+    id: '/profile-edit',
+    path: '/profile-edit',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedProgressRoute = AuthenticatedProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
@@ -156,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/scan': typeof ScanRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/profile-edit': typeof AuthenticatedProfileEditRoute
   '/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
   '/api/projection': typeof ApiProjectionRoute
@@ -179,6 +187,7 @@ export interface FileRoutesByTo {
   '/scan': typeof ScanRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/profile-edit': typeof AuthenticatedProfileEditRoute
   '/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
   '/api/projection': typeof ApiProjectionRoute
@@ -204,6 +213,7 @@ export interface FileRoutesById {
   '/scan': typeof ScanRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/profile-edit': typeof AuthenticatedProfileEditRoute
   '/_authenticated/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
   '/api/projection': typeof ApiProjectionRoute
@@ -229,6 +239,7 @@ export interface FileRouteTypes {
     | '/scan'
     | '/onboarding'
     | '/profile'
+    | '/profile-edit'
     | '/progress'
     | '/api/chat'
     | '/api/projection'
@@ -252,6 +263,7 @@ export interface FileRouteTypes {
     | '/scan'
     | '/onboarding'
     | '/profile'
+    | '/profile-edit'
     | '/progress'
     | '/api/chat'
     | '/api/projection'
@@ -276,6 +288,7 @@ export interface FileRouteTypes {
     | '/scan'
     | '/_authenticated/onboarding'
     | '/_authenticated/profile'
+    | '/_authenticated/profile-edit'
     | '/_authenticated/progress'
     | '/api/chat'
     | '/api/projection'
@@ -408,6 +421,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/profile-edit': {
+      id: '/_authenticated/profile-edit'
+      path: '/profile-edit'
+      fullPath: '/profile-edit'
+      preLoaderRoute: typeof AuthenticatedProfileEditRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/progress': {
       id: '/_authenticated/progress'
       path: '/progress'
@@ -470,12 +490,14 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedProfileEditRoute: typeof AuthenticatedProfileEditRoute
   AuthenticatedProgressRoute: typeof AuthenticatedProgressRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedProfileEditRoute: AuthenticatedProfileEditRoute,
   AuthenticatedProgressRoute: AuthenticatedProgressRoute,
 }
 
