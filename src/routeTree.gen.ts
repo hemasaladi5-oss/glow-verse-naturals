@@ -25,6 +25,7 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiProjectionRouteImport } from './routes/api/projection'
 import { Route as ApiScanRouteImport } from './routes/api/scan'
 import { Route as DoctorsIndexRouteImport } from './routes/doctors.index'
 import { Route as DoctorsDoctorIdRouteImport } from './routes/doctors.$doctorId'
@@ -110,6 +111,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiProjectionRoute = ApiProjectionRouteImport.update({
+  id: '/api/projection',
+  path: '/api/projection',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiScanRoute = ApiScanRouteImport.update({
   id: '/api/scan',
   path: '/api/scan',
@@ -152,6 +158,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/projection': typeof ApiProjectionRoute
   '/api/scan': typeof ApiScanRoute
   '/doctors/$doctorId': typeof DoctorsDoctorIdRoute
   '/face-yoga/$exerciseId': typeof FaceYogaExerciseIdRoute
@@ -174,6 +181,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/projection': typeof ApiProjectionRoute
   '/api/scan': typeof ApiScanRoute
   '/doctors/$doctorId': typeof DoctorsDoctorIdRoute
   '/face-yoga/$exerciseId': typeof FaceYogaExerciseIdRoute
@@ -198,6 +206,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/progress': typeof AuthenticatedProgressRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/projection': typeof ApiProjectionRoute
   '/api/scan': typeof ApiScanRoute
   '/doctors/$doctorId': typeof DoctorsDoctorIdRoute
   '/face-yoga/$exerciseId': typeof FaceYogaExerciseIdRoute
@@ -222,6 +231,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/progress'
     | '/api/chat'
+    | '/api/projection'
     | '/api/scan'
     | '/doctors/$doctorId'
     | '/face-yoga/$exerciseId'
@@ -244,6 +254,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/progress'
     | '/api/chat'
+    | '/api/projection'
     | '/api/scan'
     | '/doctors/$doctorId'
     | '/face-yoga/$exerciseId'
@@ -267,6 +278,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/progress'
     | '/api/chat'
+    | '/api/projection'
     | '/api/scan'
     | '/doctors/$doctorId'
     | '/face-yoga/$exerciseId'
@@ -288,6 +300,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ScanRoute: typeof ScanRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiProjectionRoute: typeof ApiProjectionRoute
   ApiScanRoute: typeof ApiScanRoute
   DoctorsDoctorIdRoute: typeof DoctorsDoctorIdRoute
   FaceYogaExerciseIdRoute: typeof FaceYogaExerciseIdRoute
@@ -409,6 +422,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/projection': {
+      id: '/api/projection'
+      path: '/api/projection'
+      fullPath: '/api/projection'
+      preLoaderRoute: typeof ApiProjectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/scan': {
       id: '/api/scan'
       path: '/api/scan'
@@ -476,6 +496,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ScanRoute: ScanRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiProjectionRoute: ApiProjectionRoute,
   ApiScanRoute: ApiScanRoute,
   DoctorsDoctorIdRoute: DoctorsDoctorIdRoute,
   FaceYogaExerciseIdRoute: FaceYogaExerciseIdRoute,
@@ -485,13 +506,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

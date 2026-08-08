@@ -3,25 +3,29 @@ import {
   BadgeCheck,
   CalendarCheck,
   Heart,
+  Loader2,
   MapPin,
   Navigation,
   Phone,
+  Search,
   Star,
   Stethoscope,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 import { GlowShell, SectionTitle } from "@/components/GlowShell";
 import { Disclaimer } from "@/components/GlowUI";
 import { useFavorites, useProfile, useToggleFavorite } from "@/lib/glow-db";
 import {
   SPECIALTY_FILTERS,
-  doctorDistanceKm,
-  doctorsDirectory,
   mapsDirectionsUrl,
   suggestedSpecialties,
+  type SpecialtyKey,
 } from "@/lib/doctors-directory";
 import { useUserLocation } from "@/lib/use-location";
+import { searchProviders } from "@/lib/providers.functions";
+import type { ProviderDoctor } from "@/lib/providers.server";
 
 export const Route = createFileRoute("/doctors/")({
   head: () => ({
@@ -30,7 +34,7 @@ export const Route = createFileRoute("/doctors/")({
       {
         name: "description",
         content:
-          "Browse nearby skin, hormone and nutrition specialists inside GlowVerse: profiles, timings, fees, ratings, distance, in-app booking and one-tap calling.",
+          "Find nearby skin, hormone and nutrition specialists inside GlowVerse: profiles, timings, fees, ratings, distance, in-app booking and one-tap calling.",
       },
       { property: "og:title", content: "GlowVerse — Nearby specialists" },
       {
@@ -52,31 +56,170 @@ function Stars({ rating }: { rating: number }) {
   );
 }
 
-function DoctorsIndex() {
-  const { data: profile } = useProfile();
-  const { coords, status, request } = useUserLocation();
+type SearchState =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "done"; configured: boolean; reason?: string; doctors: ProviderDoctor[] };
+
+function DoctorCard({ doctor }: { doctor: ProviderDoctor }) {
   const { data: favorites } = useFavorites();
   const toggleFavorite = useToggleFavorite();
-  const [filter, setFilter] = useState<string | null>(null);
-
   const saved = new Set(
     (favorites ?? []).filter((item) => item.kind === "doctor").map((item) => item.item_id),
   );
+  const isSaved = saved.has(doctor.id);
+
+  return (
+    <article className="glow-card glow-lift p-5">
+      <Link
+        to="/doctors/$doctorId"
+        params={{ doctorId: doctor.id }}
+        className="flex items-start gap-4"
+      >
+        {doctor.photo ? (
+          <img
+            src={doctor.photo}
+            alt={`Portrait of ${doctor.name}`}
+            loading="lazy"
+            className="size-20 shrink-0 rounded-2xl bg-muted object-cover"
+          />
+        ) : (
+          <div className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-muted text-primary">
+            <Stethoscope className="size-8" />
+          </div>
+        )}
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 font-display text-lg leading-tight">
+            {doctor.name}
+            <BadgeCheck className="size-4 shrink-0 text-primary" />
+          </p>
+          {doctor.qualification ? (
+            <p className="text-xs text-muted-foreground">{doctor.qualification}</p>
+          ) : null}
+          <p className="mt-1 text-sm capitalize">
+            {doctor.specialty}
+            {doctor.experienceYears != null ? ` · ${doctor.experienceYears} yrs exp` : ""}
+          </p>
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            {doctor.rating != null ? <Stars rating={doctor.rating} /> : null}
+            {doctor.reviewCount != null ? <span>({doctor.reviewCount} reviews)</span> : null}
+            {doctor.distanceKm != null ? <span>· {doctor.distanceKm} km away</span> : null}
+          </p>
+        </div>
+      </Link>
+
+      <div className="mt-4 grid gap-2 text-xs text-muted-foreground">
+        {doctor.clinic || doctor.address ? (
+          <p>
+            {doctor.clinic ? <span className="font-semibold text-foreground">{doctor.clinic}</span> : null}
+            {doctor.clinic && doctor.address ? " · " : null}
+            {doctor.address}
+          </p>
+        ) : null}
+        {doctor.timings?.length ? <p>{doctor.timings.join("  ·  ")}</p> : null}
+        {doctor.feeInr != null ? <p>Consultation ₹{doctor.feeInr}</p> : null}
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2 text-sm">
+        <Link
+          to="/doctors/$doctorId"
+          params={{ doctorId: doctor.id }}
+          search={{ book: true }}
+          className="inline-flex items-center gap-2 rounded-full gradient-primary px-4 py-2 font-semibold text-primary-foreground"
+        >
+          <CalendarCheck className="size-4" /> Book appointment
+        </Link>
+        {doctor.phone ? (
+          <a
+            href={`tel:${doctor.phone}`}
+            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-semibold hover:bg-muted"
+          >
+            <Phone className="size-4" /> Call
+          </a>
+        ) : null}
+        <button
+          onClick={() =>
+            toggleFavorite.mutate({
+              kind: "doctor",
+              itemId: doctor.id,
+              label: doctor.name,
+              on: !isSaved,
+            })
+          }
+          className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-semibold ${
+            isSaved ? "border-transparent bg-primary/15 text-primary" : "border-border hover:bg-muted"
+          }`}
+        >
+          <Heart className={`size-4 ${isSaved ? "fill-current" : ""}`} />
+          {isSaved ? "Saved" : "Save"}
+        </button>
+        <Link
+          to="/doctors/$doctorId"
+          params={{ doctorId: doctor.id }}
+          className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-semibold hover:bg-muted"
+        >
+          View profile
+        </Link>
+        {doctor.lat != null && doctor.lng != null ? (
+          <a
+            href={mapsDirectionsUrl(doctor)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-semibold hover:bg-muted"
+          >
+            <Navigation className="size-4" /> Navigate
+          </a>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
+function DoctorsIndex() {
+  const { data: profile } = useProfile();
+  const { coords, status, request } = useUserLocation();
+  const [filter, setFilter] = useState<SpecialtyKey | null>(null);
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState<SearchState>({ kind: "idle" });
+
   const suggested = suggestedSpecialties(profile?.health_conditions);
 
-  const list = useMemo(() => {
-    return doctorsDirectory
-      .filter((doctor) => (filter ? doctor.specialty === filter : true))
-      .map((doctor) => ({ doctor, km: doctorDistanceKm(doctor, coords) }))
-      .sort((a, b) => a.km - b.km);
-  }, [filter, coords]);
+  async function runSearch(input: { lat?: number; lng?: number; query?: string }) {
+    setSearch({ kind: "loading" });
+    try {
+      const result = await searchProviders({
+        data: { ...input, specialty: filter ?? undefined },
+      });
+      setSearch({ kind: "done", configured: result.configured, reason: "reason" in result ? result.reason : undefined, doctors: result.doctors });
+    } catch {
+      setSearch({ kind: "error", message: "Couldn't reach the search service. Check your connection and try again." });
+    }
+  }
+
+  function handleUseLocation() {
+    request();
+  }
+
+  function handleManualSearch(event: FormEvent) {
+    event.preventDefault();
+    if (!query.trim()) return;
+    void runSearch({ query: query.trim() });
+  }
+
+  useEffect(() => {
+    if (status === "granted" && coords) {
+      void runSearch({ lat: coords.lat, lng: coords.lng });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, coords?.lat, coords?.lng, filter]);
 
   return (
     <GlowShell>
       <SectionTitle
         eyebrow="Real care, when you need it"
         title="Nearby specialists"
-        subtitle="Natural care is beautiful for everyday glow — painful, spreading or persistent concerns deserve a qualified doctor. Browse profiles, timings and fees right here, and only open maps when you're ready to travel."
+        subtitle="Natural care is beautiful for everyday glow — painful, spreading or persistent concerns deserve a qualified doctor. Search here to find real specialists near you."
       />
 
       <div className="glow-card mb-6 flex flex-wrap items-center justify-between gap-4 p-5">
@@ -84,13 +227,13 @@ function DoctorsIndex() {
           <p className="flex items-center gap-2 text-sm font-semibold">
             <MapPin className="size-4 text-primary" />
             {status === "granted" && coords
-              ? `Showing specialists near you${profile?.city ? ` · ${profile.city}` : ""}`
-              : "Share your location to sort by distance"}
+              ? `Searching near you${profile?.city ? ` · ${profile.city}` : ""}`
+              : "Share your location to find specialists nearby"}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {status === "denied"
-              ? "Location permission was declined — you can still browse every profile below."
-              : "Your coordinates stay on this device and are only used to calculate distance."}
+              ? "Location access is unavailable. Search by city or PIN code instead."
+              : "Your coordinates stay on this device and are only used to search nearby."}
           </p>
           {suggested.length > 1 ? (
             <p className="mt-2 text-xs text-muted-foreground">
@@ -99,16 +242,28 @@ function DoctorsIndex() {
           ) : null}
         </div>
         <button
-          onClick={request}
+          onClick={handleUseLocation}
           className="rounded-full gradient-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-float)]"
         >
-          {status === "locating"
-            ? "Locating…"
-            : status === "granted"
-              ? "Refresh location"
-              : "Use my location"}
+          {status === "locating" ? "Locating…" : "Find doctors near me"}
         </button>
       </div>
+
+      <form onSubmit={handleManualSearch} className="glow-card mb-6 flex flex-wrap items-center gap-3 p-4">
+        <Search className="size-4 shrink-0 text-primary" />
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search by city, area or PIN code"
+          className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+        />
+        <button
+          type="submit"
+          className="rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
+        >
+          Search
+        </button>
+      </form>
 
       <div className="mb-6 flex flex-wrap gap-2">
         <button
@@ -126,106 +281,56 @@ function DoctorsIndex() {
             key={item.key}
             onClick={() => setFilter(item.key)}
             title={item.note}
-            className={`rounded-full border px-4 py-2 text-sm transition-colors ${
+            className={`rounded-full border px-4 py-2 text-sm capitalize transition-colors ${
               filter === item.key
                 ? "border-transparent gradient-primary text-primary-foreground"
                 : "border-border hover:bg-muted"
             }`}
           >
-            {item.emoji} {item.key}
+            {item.emoji} {item.label}
           </button>
         ))}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        {list.map(({ doctor, km }) => (
-          <article key={doctor.id} className="glow-card glow-lift p-5">
-            <Link
-              to="/doctors/$doctorId"
-              params={{ doctorId: doctor.id }}
-              className="flex items-start gap-4"
-            >
-              <img
-                src={doctor.photo}
-                alt={`Portrait of ${doctor.name}, ${doctor.specialty}`}
-                loading="lazy"
-                className="size-20 shrink-0 rounded-2xl bg-muted object-cover"
-              />
-              <div className="min-w-0">
-                <p className="flex items-center gap-2 font-display text-lg leading-tight">
-                  {doctor.name}
-                  <BadgeCheck className="size-4 shrink-0 text-primary" />
-                </p>
-                <p className="text-xs text-muted-foreground">{doctor.qualification}</p>
-                <p className="mt-1 text-sm">
-                  {doctor.specialty} · {doctor.experienceYears} yrs exp
-                </p>
-                <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <Stars rating={doctor.rating} />
-                  <span>({doctor.reviewCount} reviews)</span>
-                  <span>· {km} km away</span>
-                </p>
-              </div>
-            </Link>
+      {status === "denied" && search.kind === "idle" ? (
+        <div className="glow-card mb-6 p-5 text-sm">
+          <p className="font-semibold">Location access is unavailable.</p>
+          <p className="mt-1 text-muted-foreground">Search by city or PIN code instead using the box above.</p>
+        </div>
+      ) : null}
 
-            <div className="mt-4 grid gap-2 text-xs text-muted-foreground">
-              <p>
-                <span className="font-semibold text-foreground">{doctor.clinic}</span> ·{" "}
-                {doctor.address}
-              </p>
-              <p>{doctor.timings.join("  ·  ")}</p>
-              <p>
-                {doctor.feeInr ? `Consultation ₹${doctor.feeInr}` : "Fee on request"} ·{" "}
-                {doctor.phone}
-              </p>
-              <p>Focus: {doctor.focus}</p>
-            </div>
+      {search.kind === "loading" ? (
+        <div className="glow-card flex items-center gap-3 p-6 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" /> Searching for specialists…
+        </div>
+      ) : null}
 
-            <div className="mt-4 flex flex-wrap gap-2 text-sm">
-              <Link
-                to="/doctors/$doctorId"
-                params={{ doctorId: doctor.id }}
-                search={{ book: true }}
-                className="inline-flex items-center gap-2 rounded-full gradient-primary px-4 py-2 font-semibold text-primary-foreground"
-              >
-                <CalendarCheck className="size-4" /> Book appointment
-              </Link>
-              <a
-                href={`tel:${doctor.phone}`}
-                className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-semibold hover:bg-muted"
-              >
-                <Phone className="size-4" /> Call
-              </a>
-              <button
-                onClick={() =>
-                  toggleFavorite.mutate({
-                    kind: "doctor",
-                    itemId: doctor.id,
-                    label: doctor.name,
-                    on: !saved.has(doctor.id),
-                  })
-                }
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-semibold ${
-                  saved.has(doctor.id)
-                    ? "border-transparent bg-primary/15 text-primary"
-                    : "border-border hover:bg-muted"
-                }`}
-              >
-                <Heart className={`size-4 ${saved.has(doctor.id) ? "fill-current" : ""}`} />
-                {saved.has(doctor.id) ? "Saved" : "Save doctor"}
-              </button>
-              <a
-                href={mapsDirectionsUrl(doctor, coords)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-semibold hover:bg-muted"
-              >
-                <Navigation className="size-4" /> Navigate
-              </a>
-            </div>
-          </article>
-        ))}
-      </div>
+      {search.kind === "error" ? (
+        <div className="glow-card p-6 text-sm text-destructive">{search.message}</div>
+      ) : null}
+
+      {search.kind === "done" && !search.configured ? (
+        <div className="glow-card p-6 text-sm">
+          <p className="font-semibold">No provider data available</p>
+          <p className="mt-1 text-muted-foreground">
+            {search.reason ?? "A healthcare directory API isn't connected yet."}
+          </p>
+        </div>
+      ) : null}
+
+      {search.kind === "done" && search.configured && search.doctors.length === 0 ? (
+        <div className="glow-card p-6 text-sm text-muted-foreground">
+          No providers found for this search. Try a different city, area or PIN code.
+        </div>
+      ) : null}
+
+      {search.kind === "done" && search.configured && search.doctors.length > 0 ? (
+        <div className="grid gap-5 lg:grid-cols-2">
+          {search.doctors.map((doctor) => (
+            <DoctorCard key={doctor.id} doctor={doctor} />
+          ))}
+        </div>
+      ) : null}
 
       <div className="glow-card mt-6 p-5">
         <p className="flex items-center gap-2 text-sm font-semibold">
@@ -252,9 +357,8 @@ function DoctorsIndex() {
       </div>
 
       <Disclaimer>
-        This directory shows sample specialist profiles for demonstration and is not a verified or
-        ranked listing. Always confirm credentials, timings and fees directly with the clinic. This
-        page is not medical advice.
+        GlowVerse does not verify, rank or endorse individual clinics. Always confirm credentials,
+        timings and fees directly with the clinic. This page is not medical advice.
       </Disclaimer>
     </GlowShell>
   );

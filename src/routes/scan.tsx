@@ -1,12 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Camera, Loader2, RefreshCcw, ScanFace, ShieldAlert } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Camera, Loader2, RefreshCcw, ScanFace, ShieldAlert, Sparkles, Stethoscope } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { GlowShell, SectionTitle } from "@/components/GlowShell";
 import { Disclaimer } from "@/components/GlowUI";
 import { RemedyCard } from "@/components/RemedyCard";
 import { useSaveScan, useSession } from "@/lib/glow-db";
 import type { Remedy } from "@/lib/glow-data";
+import {
+  DEFAULT_LIFESTYLE,
+  DEFAULT_ROUTINE,
+  DEFAULT_TIMELINE,
+  fallbackConcern,
+  type TimelineStep,
+} from "@/lib/scan-plan";
 
 export const Route = createFileRoute("/scan")({
   head: () => ({
@@ -15,23 +22,43 @@ export const Route = createFileRoute("/scan")({
       {
         name: "description",
         content:
-          "Scan your skin naturally: AI reads visible cosmetic concerns, skin type and a glow score, then suggests homemade Ayurvedic care.",
+          "AI-assisted cosmetic observation: visible concerns, possible contributing factors and a complete natural-care plan with routines and a progress timeline.",
       },
       { property: "og:title", content: "GlowVerse AI Face Scan" },
       {
         property: "og:description",
-        content: "Visible skin concern analysis with natural, homemade care suggestions.",
+        content: "A complete personalized natural-care plan from your selfie scan.",
       },
     ],
   }),
   component: ScanPage,
 });
 
+type ScanConcern = {
+  name: string;
+  label?: string;
+  severity: string;
+  areas: string[];
+  why: string;
+  factors?: string[];
+  remedy?: {
+    title: string;
+    ingredients?: string[];
+    preparation?: string;
+    application?: string;
+    leaveOn?: string;
+    frequency?: string;
+    benefits?: string;
+    precautions?: string;
+    skinTypes?: string[];
+  };
+};
+
 type ScanResult = {
   skinType?: string;
   healthScore?: number;
   summary?: string;
-  concerns?: { name: string; severity: string; areas: string[]; why: string }[];
+  concerns?: ScanConcern[];
   lifestyleFactors?: string[];
   naturalFocus?: string[];
   therapyPlan?: {
@@ -55,11 +82,20 @@ type ScanResult = {
     timeline?: string;
     affirmation?: string;
   };
+  timeline?: TimelineStep[];
   error?: string;
 };
 
+const PROGRAM_OPTIONS = [
+  { id: "7-day-glow", label: "7-Day Glow Kickstart", days: 7 },
+  { id: "14-day-clear", label: "14-Day Clear Skin Reset", days: 14 },
+  { id: "30-day-transform", label: "30-Day Natural Transformation", days: 30 },
+];
+
+const PERSISTENT_HINTS = ["noticeable", "moderate", "severe", "painful", "worsening", "worse"];
+
 function toRemedy(
-  item: NonNullable<NonNullable<ScanResult["therapyPlan"]>["remedies"]>[number],
+  item: { title: string; ingredients?: string[]; preparation?: string; application?: string; frequency?: string; benefits?: string; skinTypes?: string[] },
   index: number,
 ): Remedy {
   return {
@@ -74,6 +110,27 @@ function toRemedy(
     frequency: item.frequency ?? "2 times a week",
     benefits: item.benefits ?? "Supports a natural, healthy glow.",
     time: "10 min",
+  };
+}
+
+function concernRemedyToRemedy(concern: ScanConcern, fallback: ReturnType<typeof fallbackConcern>): Remedy {
+  const remedy = concern.remedy;
+  return {
+    id: `concern-${concern.name}`,
+    title: remedy?.title ?? fallback.remedy.title,
+    category: "Face Pack",
+    concerns: [concern.name],
+    skinTypes: remedy?.skinTypes ?? fallback.remedy.skinTypes,
+    ingredients: remedy?.ingredients ?? fallback.remedy.ingredients,
+    preparation: remedy?.preparation ?? fallback.remedy.preparation,
+    application: `${remedy?.application ?? fallback.remedy.application} Leave on for ${
+      remedy?.leaveOn ?? fallback.remedy.leaveOn
+    }.`,
+    frequency: remedy?.frequency ?? fallback.remedy.frequency,
+    benefits: `${remedy?.benefits ?? fallback.remedy.benefits} ${
+      remedy?.precautions ?? fallback.remedy.precautions
+    }`,
+    time: remedy?.leaveOn ?? fallback.remedy.leaveOn,
   };
 }
 
@@ -96,6 +153,22 @@ function PlanList({ title, items }: { title: string; items?: string[] | undefine
   );
 }
 
+function TimelineStepper({ steps }: { steps: TimelineStep[] }) {
+  return (
+    <ol className="grid gap-4 sm:grid-cols-5">
+      {steps.map((step, index) => (
+        <li key={step.milestone} className="glow-card p-4 text-sm">
+          <span className="mb-2 grid size-7 place-items-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
+            {index + 1}
+          </span>
+          <p className="font-semibold">{step.milestone}</p>
+          <p className="mt-1 text-muted-foreground">{step.expected}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function ScanPage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [streaming, setStreaming] = useState(false);
@@ -103,8 +176,30 @@ function ScanPage() {
   const [error, setError] = useState<string | null>(null);
   const [shot, setShot] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
+  const [selectedProgram, setSelectedProgram] = useState(PROGRAM_OPTIONS[0]!.id);
+  const [projection, setProjection] = useState<string | null>(null);
+  const [projectionBusy, setProjectionBusy] = useState(false);
+  const [projectionError, setProjectionError] = useState<string | null>(null);
   const session = useSession();
   const saveScan = useSaveScan();
+
+  const timeline = result?.timeline?.length ? result.timeline : DEFAULT_TIMELINE;
+
+  const enrichedConcerns = useMemo(() => {
+    if (!result?.concerns?.length) return [];
+    return result.concerns.map((concern) => ({
+      concern,
+      fallback: fallbackConcern(concern.name),
+    }));
+  }, [result?.concerns]);
+
+  const hasPersistentConcern = useMemo(
+    () =>
+      (result?.concerns ?? []).some((concern) =>
+        PERSISTENT_HINTS.some((hint) => concern.severity?.toLowerCase().includes(hint)),
+      ),
+    [result?.concerns],
+  );
 
   useEffect(() => {
     if (!result || !session) return;
@@ -112,7 +207,11 @@ function ScanPage() {
       ...(result.skinType ? { skinType: result.skinType } : {}),
       ...(typeof result.healthScore === "number" ? { healthScore: result.healthScore } : {}),
       ...(result.summary ? { summary: result.summary } : {}),
-      result,
+      result: {
+        ...result,
+        selectedRoutine: selectedProgram,
+        projectionAvailable: Boolean(projection),
+      },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result, Boolean(session)]);
@@ -145,6 +244,8 @@ function ScanPage() {
     setBusy(true);
     setError(null);
     setResult(null);
+    setProjection(null);
+    setProjectionError(null);
     try {
       const response = await fetch("/api/scan", {
         method: "POST",
@@ -165,6 +266,30 @@ function ScanPage() {
       setError("Network hiccup — please try the scan again.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function requestProjection() {
+    if (!shot) return;
+    setProjectionBusy(true);
+    setProjectionError(null);
+    setProjection(null);
+    try {
+      const response = await fetch("/api/projection", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: shot, routine: "morning and night natural skincare routine" }),
+      });
+      const data = (await response.json()) as { image?: string; error?: string };
+      if (!response.ok || !data.image) {
+        setProjectionError("Projection unavailable right now — please try again later.");
+      } else {
+        setProjection(data.image);
+      }
+    } catch {
+      setProjectionError("Projection unavailable right now — please try again later.");
+    } finally {
+      setProjectionBusy(false);
     }
   }
 
@@ -190,9 +315,9 @@ function ScanPage() {
   return (
     <GlowShell>
       <SectionTitle
-        eyebrow="AI face scan"
+        eyebrow="AI-assisted cosmetic observation"
         title="Scan My Skin Naturally"
-        subtitle="Good daylight, no makeup, hair tied back. The scan reads visible cosmetic concerns only — never a medical diagnosis."
+        subtitle="Good daylight, no makeup, hair tied back. This is an AI-assisted cosmetic observation — never a medical diagnosis."
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -263,19 +388,26 @@ function ScanPage() {
               </div>
               {result.summary ? <p className="mt-4 text-sm">{result.summary}</p> : null}
 
-              <div className="mt-5 space-y-3">
-                {result.concerns?.map((concern) => (
+              <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Detected concerns
+              </p>
+              <div className="mt-2 space-y-3">
+                {enrichedConcerns.map(({ concern, fallback }) => (
                   <div key={concern.name} className="rounded-2xl bg-muted/60 p-4 text-sm">
                     <p className="flex flex-wrap items-center gap-2 font-semibold">
-                      {concern.name}
+                      {concern.label ?? fallback.label}
                       <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">
                         {concern.severity}
                       </span>
                     </p>
                     <p className="mt-1 text-muted-foreground">
-                      Areas: {concern.areas?.join(", ") || "—"}
+                      Areas: {concern.areas?.join(", ") || fallback.areas.join(", ")}
                     </p>
                     <p className="mt-1 text-muted-foreground">{concern.why}</p>
+                    <p className="mt-2 text-xs">
+                      <strong className="text-foreground">Possible contributing factors: </strong>
+                      {(concern.factors?.length ? concern.factors : fallback.factors).join(", ")}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -293,6 +425,20 @@ function ScanPage() {
                       {item}
                     </span>
                   ))}
+                </div>
+              ) : null}
+
+              {hasPersistentConcern ? (
+                <div className="mt-4 flex items-start gap-2 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
+                  <Stethoscope className="mt-0.5 size-4 shrink-0 text-destructive" />
+                  <p>
+                    Some concerns look persistent, painful or worsening. Natural care is a gentle
+                    starting point, not a substitute for medical care.{" "}
+                    <Link to="/doctors" className="font-semibold text-primary underline">
+                      Talk to a dermatologist
+                    </Link>
+                    .
+                  </p>
                 </div>
               ) : null}
 
@@ -354,17 +500,32 @@ function ScanPage() {
         </div>
       </div>
 
+      {result ? (
+        <section className="mt-8">
+          <SectionTitle
+            eyebrow="Natural-care options"
+            title="Your natural-care plan for each detected concern"
+            subtitle="Results vary between individuals. Educational estimate, not a guarantee of treatment or cure."
+          />
+          <div className="grid gap-5 md:grid-cols-2">
+            {enrichedConcerns.map(({ concern, fallback }) => (
+              <RemedyCard key={concern.name} remedy={concernRemedyToRemedy(concern, fallback)} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {result?.therapyPlan ? (
         <section className="mt-8">
           <SectionTitle
-            eyebrow="Your natural therapy plan"
+            eyebrow="Daily routine"
             title="Kitchen-first routine built from your scan"
             subtitle={result.therapyPlan.timeline ?? "Follow this gently and consistently."}
           />
           <div className="grid gap-4 md:grid-cols-3">
-            <PlanList title="Morning ritual" items={result.therapyPlan.morning} />
-            <PlanList title="Night ritual" items={result.therapyPlan.night} />
-            <PlanList title="Weekly ritual" items={result.therapyPlan.weekly} />
+            <PlanList title="Morning ritual" items={result.therapyPlan.morning ?? DEFAULT_ROUTINE.morning} />
+            <PlanList title="Night ritual" items={result.therapyPlan.night ?? DEFAULT_ROUTINE.night} />
+            <PlanList title="Weekly ritual" items={result.therapyPlan.weekly ?? DEFAULT_ROUTINE.weekly} />
           </div>
 
           {result.therapyPlan.remedies?.length ? (
@@ -376,28 +537,21 @@ function ScanPage() {
           ) : null}
 
           <div className="mt-5 grid gap-4 md:grid-cols-3">
-            <PlanList title="Eat for glow" items={result.therapyPlan.foods} />
-            <PlanList title="Gently reduce" items={result.therapyPlan.avoid} />
-            <PlanList title="Face yoga & massage" items={result.therapyPlan.faceYoga} />
+            <PlanList title="Eat for glow" items={result.therapyPlan.foods ?? DEFAULT_LIFESTYLE.foods} />
+            <PlanList title="Gently reduce" items={result.therapyPlan.avoid ?? DEFAULT_LIFESTYLE.avoid} />
+            <PlanList
+              title="Face yoga & massage"
+              items={result.therapyPlan.faceYoga ?? DEFAULT_LIFESTYLE.faceYoga}
+            />
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-4 text-sm">
-            {result.therapyPlan.waterLitres ? (
-              <span className="rounded-full bg-muted px-4 py-2">
-                💧 {result.therapyPlan.waterLitres} L water daily
-              </span>
-            ) : null}
-            {result.therapyPlan.sleepHours ? (
-              <span className="rounded-full bg-muted px-4 py-2">
-                😴 {result.therapyPlan.sleepHours} h sleep
-              </span>
-            ) : null}
-            <Link
-              to="/programs"
-              className="rounded-full gradient-primary px-4 py-2 font-semibold text-primary-foreground"
-            >
-              Start a glow program
-            </Link>
+            <span className="rounded-full bg-muted px-4 py-2">
+              💧 {result.therapyPlan.waterLitres ?? DEFAULT_LIFESTYLE.waterLitres} L water daily
+            </span>
+            <span className="rounded-full bg-muted px-4 py-2">
+              😴 {result.therapyPlan.sleepHours ?? DEFAULT_LIFESTYLE.sleepHours} h sleep
+            </span>
           </div>
 
           {result.therapyPlan.affirmation ? (
@@ -405,6 +559,108 @@ function ScanPage() {
               “{result.therapyPlan.affirmation}”
             </p>
           ) : null}
+        </section>
+      ) : null}
+
+      {result ? (
+        <section className="mt-8">
+          <SectionTitle
+            eyebrow="What to expect"
+            title="Expected improvement timeline"
+            subtitle="Results vary between individuals. Educational estimate, not a guarantee of treatment or cure."
+          />
+          <TimelineStepper steps={timeline} />
+          <div className="mt-4">
+            <Link
+              to="/progress"
+              className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
+            >
+              Track my progress over time
+            </Link>
+          </div>
+        </section>
+      ) : null}
+
+      {result && shot ? (
+        <section className="mt-8">
+          <SectionTitle
+            eyebrow="See your possible progress"
+            title="Illustrative AI Projection"
+            subtitle="This is an illustrative estimate only — not a guaranteed result or medical evidence."
+          />
+          <div className="glow-card p-6">
+            <button
+              onClick={() => void requestProjection()}
+              disabled={projectionBusy}
+              className="inline-flex items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+            >
+              {projectionBusy ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Sparkles className="size-4" />
+              )}
+              {projectionBusy ? "Generating…" : "See Your Possible Progress"}
+            </button>
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Current image
+                </p>
+                <img src={shot} alt="Current" className="w-full rounded-2xl object-cover" />
+              </div>
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Illustrative AI Projection
+                </p>
+                {projection ? (
+                  <img src={projection} alt="Illustrative AI projection" className="w-full rounded-2xl object-cover" />
+                ) : projectionError ? (
+                  <div className="grid aspect-square place-items-center rounded-2xl bg-muted/60 p-4 text-center text-sm text-muted-foreground">
+                    {projectionError}
+                  </div>
+                ) : (
+                  <div className="grid aspect-square place-items-center rounded-2xl bg-muted/60 p-4 text-center text-sm text-muted-foreground">
+                    Tap the button to generate a possible projection.
+                  </div>
+                )}
+              </div>
+            </div>
+            <p className="mt-4 text-xs text-muted-foreground">
+              Illustrative AI projection only — not a guaranteed result or medical evidence. Your
+              original photo is never modified.
+            </p>
+          </div>
+        </section>
+      ) : null}
+
+      {result ? (
+        <section className="mt-8">
+          <SectionTitle
+            eyebrow="Stay consistent"
+            title="Add to My Plan"
+            subtitle="Pick a program length and we'll take you to your glow program."
+          />
+          <div className="glow-card flex flex-wrap items-center gap-3 p-6">
+            <select
+              value={selectedProgram}
+              onChange={(event) => setSelectedProgram(event.target.value)}
+              className="rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold"
+            >
+              {PROGRAM_OPTIONS.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <Link
+              to="/programs"
+              search={{ program: selectedProgram } as never}
+              className="rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+            >
+              Add to My Plan
+            </Link>
+          </div>
         </section>
       ) : null}
 
