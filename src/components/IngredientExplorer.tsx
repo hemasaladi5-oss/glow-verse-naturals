@@ -12,7 +12,7 @@ import { ingredients, type Ingredient } from "@/lib/glow-extra";
 import { ingredientDetails } from "@/lib/ingredient-extra";
 import { imageForIngredient } from "@/lib/ingredient-images";
 
-function IngredientArt({ item, image, size = "size-16" }: { item?: Ingredient; image?: string; size?: string }) {
+function IngredientArt({ item, image, size = "size-16" }: { item?: Ingredient | undefined; image?: string | undefined; size?: string | undefined }) {
   if (image) {
     return (
       <img
@@ -44,8 +44,8 @@ export function IngredientDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   name: string;
-  slug?: string;
-  known?: Ingredient;
+  slug?: string | undefined;
+  known?: Ingredient | undefined;
 }) {
   const detail = slug ? ingredientDetails[slug] : undefined;
   const image = slug ? imageForIngredient(name) : undefined;
