@@ -11,9 +11,23 @@ Return ONLY valid JSON, no markdown fence, with this shape:
   "summary": "2 friendly sentences",
   "concerns": [
     { "name": "one of: Pimples, Acne, Acne scars, Pigmentation, Dark circles, Oily skin, Dry skin, Combination skin, Redness, Large pores, Dull skin, Uneven skin tone, Tan, Dehydrated skin",
+      "label": "phrased exactly as 'Visible concern: <short description>'",
       "severity": "Mild | Moderate | Noticeable",
       "areas": ["Forehead"],
-      "why": "short natural-care explanation" }
+      "why": "short natural-care explanation",
+      "factors": ["2-4 possible contributing factors, e.g. Stress, Dehydration, Excess oil, Sun exposure"],
+      "remedy": {
+        "title": "Remedy name",
+        "ingredients": ["exact quantities, e.g. 1 tsp turmeric", "2 tsp curd"],
+        "preparation": "precise preparation method",
+        "application": "precise application method",
+        "leaveOn": "exact leave-on duration, e.g. 10-15 minutes",
+        "frequency": "e.g. 2-3 times a week",
+        "benefits": "expected benefit, phrased as 'may help' not a guarantee",
+        "precautions": "safety precautions AND an explicit patch-test warning",
+        "skinTypes": ["Oily"]
+      }
+    }
   ],
   "lifestyleFactors": ["Stress", "Dehydration", "Lack of sleep", "Diet"],
   "naturalFocus": ["Aloe Vera", "Turmeric"],
@@ -37,9 +51,19 @@ Return ONLY valid JSON, no markdown fence, with this shape:
     "sleepHours": 8,
     "timeline": "e.g. visible change in 3-4 weeks",
     "affirmation": "one warm line"
-  }
+  },
+  "timeline": [
+    { "milestone": "Day 1", "expected": "starting point, what to expect on day one" },
+    { "milestone": "Week 1", "expected": "range of realistic early changes" },
+    { "milestone": "Week 2", "expected": "range of realistic changes" },
+    { "milestone": "Week 4", "expected": "range of realistic changes" },
+    { "milestone": "Week 6-8", "expected": "suggest a review/progress check" }
+  ]
 }
-Include 2-5 concerns and 2-4 remedies, all natural/Ayurvedic/homemade — never chemical or branded products. If the image has no visible face, return {"error":"no_face"}.`;
+Include 2-5 concerns and 2-4 remedies in therapyPlan.remedies, all natural/Ayurvedic/homemade — never chemical or branded products.
+Never promise a cure — use words like "may help", "can support", "often", ranges of time, never guarantees.
+Always include a patch-test warning inside each concern's remedy.precautions.
+If the image has no visible face, return {"error":"no_face"}.`;
 
 export const Route = createFileRoute("/api/scan")({
   server: {

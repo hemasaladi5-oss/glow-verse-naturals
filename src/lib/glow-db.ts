@@ -95,13 +95,22 @@ export function useUpdateProfile() {
     mutationFn: async (patch: Partial<Profile>) => {
       const userId = session?.user.id;
       if (!userId) throw new Error("Not signed in");
-      const { error } = await supabase
+      // Upsert on the primary key so the row is created when the signup trigger
+      // hasn't produced one yet, and return the saved row so the cache holds
+      // exactly what the database stored (no optimistic drift after refresh).
+      const { data, error } = await supabase
         .from("profiles")
-        .upsert({ id: userId, ...patch })
-        .eq("id", userId);
+        .upsert({ id: userId, ...patch }, { onConflict: "id" })
+        .select("*")
+        .single();
       if (error) throw error;
+      return data as unknown as Profile;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["profile"] }),
+    onSuccess: (saved) => {
+      const userId = session?.user.id;
+      if (saved && userId) queryClient.setQueryData(["profile", userId], saved);
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
+    },
   });
 }
 
