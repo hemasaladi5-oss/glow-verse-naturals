@@ -348,24 +348,38 @@ function ScanPage() {
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             {!streaming ? (
               <button
+                type="button"
                 onClick={startCamera}
-                className="inline-flex items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-float)]"
+                aria-label={shot ? "Scan my skin again with the camera" : "Start camera and scan my skin"}
+                className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-float)]"
               >
-                <ScanFace className="size-4" /> {shot ? "Scan again" : "Scan My Skin Naturally"}
+                <ScanFace aria-hidden className="size-4" /> {shot ? "Scan again" : "Scan My Skin Naturally"}
               </button>
             ) : (
               <button
+                type="button"
                 onClick={capture}
-                className="inline-flex items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-float)]"
+                aria-label="Capture photo and analyse my skin"
+                className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-float)]"
               >
-                <Camera className="size-4" /> Capture
+                <Camera aria-hidden className="size-4" /> Capture
               </button>
             )}
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold hover:bg-muted">
-              <RefreshCcw className="size-4" /> Upload a selfie
-              <input type="file" accept="image/*" className="hidden" onChange={onUpload} />
+            <label
+              htmlFor="scan-upload"
+              className="focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--ring)] inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold hover:bg-muted"
+            >
+              <RefreshCcw aria-hidden className="size-4" /> Upload a selfie
+              <input
+                id="scan-upload"
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={onUpload}
+              />
             </label>
           </div>
+
 
           <p className="mt-4 text-center text-xs text-muted-foreground">
             Align your face inside the oval guide, then capture.
