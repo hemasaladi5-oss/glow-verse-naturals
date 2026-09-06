@@ -142,6 +142,8 @@ export function useSaveScan() {
       skinType?: string;
       healthScore?: number;
       summary?: string;
+      /** Original captured selfie (data URL) — stored untouched for comparison. */
+      imageUrl?: string;
       result: unknown;
     }) => {
       const userId = session?.user.id;
@@ -151,6 +153,7 @@ export function useSaveScan() {
         skin_type: scan.skinType ?? null,
         health_score: scan.healthScore ?? null,
         summary: scan.summary ?? null,
+        image_url: scan.imageUrl ?? null,
         result: scan.result as never,
       });
       if (error) throw error;
