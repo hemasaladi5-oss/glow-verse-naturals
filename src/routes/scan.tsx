@@ -201,16 +201,20 @@ function ScanPage() {
     [result?.concerns],
   );
 
+  // Persist the original scan (untouched photo + raw analysis) once per result.
   useEffect(() => {
     if (!result || !session) return;
     saveScan.mutate({
       ...(result.skinType ? { skinType: result.skinType } : {}),
       ...(typeof result.healthScore === "number" ? { healthScore: result.healthScore } : {}),
       ...(result.summary ? { summary: result.summary } : {}),
+      ...(shot ? { imageUrl: shot } : {}),
       result: {
-        ...result,
+        original: result,
+        originalImageStored: Boolean(shot),
+        capturedAt: new Date().toISOString(),
         selectedRoutine: selectedProgram,
-        projectionAvailable: Boolean(projection),
+        projectionIsIllustrativeOnly: true,
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -344,35 +348,56 @@ function ScanPage() {
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             {!streaming ? (
               <button
+                type="button"
                 onClick={startCamera}
-                className="inline-flex items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-float)]"
+                aria-label={shot ? "Scan my skin again with the camera" : "Start camera and scan my skin"}
+                className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-float)]"
               >
-                <ScanFace className="size-4" /> {shot ? "Scan again" : "Scan My Skin Naturally"}
+                <ScanFace aria-hidden className="size-4" /> {shot ? "Scan again" : "Scan My Skin Naturally"}
               </button>
             ) : (
               <button
+                type="button"
                 onClick={capture}
-                className="inline-flex items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-float)]"
+                aria-label="Capture photo and analyse my skin"
+                className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-float)]"
               >
-                <Camera className="size-4" /> Capture
+                <Camera aria-hidden className="size-4" /> Capture
               </button>
             )}
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold hover:bg-muted">
-              <RefreshCcw className="size-4" /> Upload a selfie
-              <input type="file" accept="image/*" className="hidden" onChange={onUpload} />
+            <label
+              htmlFor="scan-upload"
+              className="focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--ring)] inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold hover:bg-muted"
+            >
+              <RefreshCcw aria-hidden className="size-4" /> Upload a selfie
+              <input
+                id="scan-upload"
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={onUpload}
+              />
             </label>
           </div>
+
 
           <p className="mt-4 text-center text-xs text-muted-foreground">
             Align your face inside the oval guide, then capture.
           </p>
-          {error ? <p className="mt-3 text-center text-sm text-destructive">{error}</p> : null}
+          <p role="alert" className="mt-3 text-center text-sm text-destructive">
+            {error}
+          </p>
         </div>
 
-        <div className="glow-card p-6">
+        <div
+          className="glow-card p-6"
+          aria-live="polite"
+          aria-busy={busy}
+          aria-label="Scan results"
+        >
           {busy ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" /> Reading your skin gently…
+              <Loader2 aria-hidden className="size-4 animate-spin" /> Reading your skin gently…
             </p>
           ) : result ? (
             <div>
@@ -434,7 +459,7 @@ function ScanPage() {
                   <p>
                     Some concerns look persistent, painful or worsening. Natural care is a gentle
                     starting point, not a substitute for medical care.{" "}
-                    <Link to="/doctors" className="font-semibold text-primary underline">
+                    <Link to="/doctors" className="focus-ring font-semibold text-primary underline">
                       Talk to a dermatologist
                     </Link>
                     .
@@ -445,13 +470,13 @@ function ScanPage() {
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link
                   to="/healing"
-                  className="rounded-full gradient-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+                  className="focus-ring inline-flex min-h-11 items-center rounded-full gradient-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
                 >
                   Open natural healing plan
                 </Link>
                 <Link
                   to="/chat"
-                  className="rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
+                  className="focus-ring inline-flex min-h-11 items-center rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
                 >
                   Ask Glow Bestie about this
                 </Link>
@@ -573,7 +598,7 @@ function ScanPage() {
           <div className="mt-4">
             <Link
               to="/progress"
-              className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
+              className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
             >
               Track my progress over time
             </Link>
@@ -582,53 +607,66 @@ function ScanPage() {
       ) : null}
 
       {result && shot ? (
-        <section className="mt-8">
+        <section className="mt-8" aria-labelledby="projection-heading">
           <SectionTitle
             eyebrow="See your possible progress"
             title="Illustrative AI Projection"
             subtitle="This is an illustrative estimate only — not a guaranteed result or medical evidence."
           />
           <div className="glow-card p-6">
+            <h2 id="projection-heading" className="sr-only">
+              Illustrative AI projection
+            </h2>
             <button
+              type="button"
               onClick={() => void requestProjection()}
               disabled={projectionBusy}
-              className="inline-flex items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+              aria-describedby="projection-disclaimer"
+              className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
             >
               {projectionBusy ? (
-                <Loader2 className="size-4 animate-spin" />
+                <Loader2 aria-hidden className="size-4 animate-spin" />
               ) : (
-                <Sparkles className="size-4" />
+                <Sparkles aria-hidden className="size-4" />
               )}
               {projectionBusy ? "Generating…" : "See Your Possible Progress"}
             </button>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Current image
-                </p>
-                <img src={shot} alt="Current" className="w-full rounded-2xl object-cover" />
-              </div>
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <div className="mt-5 grid gap-4 sm:grid-cols-2" aria-live="polite" aria-busy={projectionBusy}>
+              <figure className="m-0">
+                <figcaption className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Your original photo (unchanged)
+                </figcaption>
+                <img
+                  src={shot}
+                  alt="Your original scan selfie, saved unchanged"
+                  className="w-full rounded-2xl object-cover"
+                />
+              </figure>
+              <figure className="m-0">
+                <figcaption className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Illustrative AI Projection
-                </p>
+                </figcaption>
                 {projection ? (
-                  <img src={projection} alt="Illustrative AI projection" className="w-full rounded-2xl object-cover" />
-                ) : projectionError ? (
-                  <div className="grid aspect-square place-items-center rounded-2xl bg-muted/60 p-4 text-center text-sm text-muted-foreground">
-                    {projectionError}
-                  </div>
+                  <img
+                    src={projection}
+                    alt="Illustrative AI projection of possible skin appearance after consistent natural care — not a guaranteed result"
+                    className="w-full rounded-2xl object-cover"
+                  />
                 ) : (
-                  <div className="grid aspect-square place-items-center rounded-2xl bg-muted/60 p-4 text-center text-sm text-muted-foreground">
-                    Tap the button to generate a possible projection.
+                  <div
+                    role={projectionError ? "alert" : undefined}
+                    className="grid aspect-square place-items-center rounded-2xl bg-muted/60 p-4 text-center text-sm text-muted-foreground"
+                  >
+                    {projectionError ??
+                      "Placeholder — choose “See Your Possible Progress” to generate an illustrative projection."}
                   </div>
                 )}
-              </div>
+              </figure>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              Illustrative AI projection only — not a guaranteed result or medical evidence. Your
-              original photo is never modified.
+            <p id="projection-disclaimer" className="mt-4 text-xs text-muted-foreground">
+              Illustrative AI projection only — not a guaranteed result, not medical evidence, and no
+              promise of a cure. Individual results vary. Your original photo is saved unchanged.
             </p>
           </div>
         </section>
@@ -642,10 +680,14 @@ function ScanPage() {
             subtitle="Pick a program length and we'll take you to your glow program."
           />
           <div className="glow-card flex flex-wrap items-center gap-3 p-6">
+            <label htmlFor="program-select" className="text-sm font-semibold">
+              Program length
+            </label>
             <select
+              id="program-select"
               value={selectedProgram}
               onChange={(event) => setSelectedProgram(event.target.value)}
-              className="rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold"
+              className="focus-ring min-h-11 rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold"
             >
               {PROGRAM_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -656,7 +698,7 @@ function ScanPage() {
             <Link
               to="/programs"
               search={{ program: selectedProgram } as never}
-              className="rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+              className="focus-ring inline-flex min-h-11 items-center rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
             >
               Add to My Plan
             </Link>

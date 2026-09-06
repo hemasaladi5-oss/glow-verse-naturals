@@ -75,6 +75,7 @@ function DoctorCard({ doctor }: { doctor: ProviderDoctor }) {
       <Link
         to="/doctors/$doctorId"
         params={{ doctorId: doctor.id }}
+        search={{ book: undefined }}
         className="flex items-start gap-4"
       >
         {doctor.photo ? (
@@ -157,6 +158,7 @@ function DoctorCard({ doctor }: { doctor: ProviderDoctor }) {
         <Link
           to="/doctors/$doctorId"
           params={{ doctorId: doctor.id }}
+          search={{ book: undefined }}
           className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-semibold hover:bg-muted"
         >
           View profile
