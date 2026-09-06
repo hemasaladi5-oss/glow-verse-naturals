@@ -607,53 +607,66 @@ function ScanPage() {
       ) : null}
 
       {result && shot ? (
-        <section className="mt-8">
+        <section className="mt-8" aria-labelledby="projection-heading">
           <SectionTitle
             eyebrow="See your possible progress"
             title="Illustrative AI Projection"
             subtitle="This is an illustrative estimate only — not a guaranteed result or medical evidence."
           />
           <div className="glow-card p-6">
+            <h2 id="projection-heading" className="sr-only">
+              Illustrative AI projection
+            </h2>
             <button
+              type="button"
               onClick={() => void requestProjection()}
               disabled={projectionBusy}
-              className="inline-flex items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+              aria-describedby="projection-disclaimer"
+              className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
             >
               {projectionBusy ? (
-                <Loader2 className="size-4 animate-spin" />
+                <Loader2 aria-hidden className="size-4 animate-spin" />
               ) : (
-                <Sparkles className="size-4" />
+                <Sparkles aria-hidden className="size-4" />
               )}
               {projectionBusy ? "Generating…" : "See Your Possible Progress"}
             </button>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Current image
-                </p>
-                <img src={shot} alt="Current" className="w-full rounded-2xl object-cover" />
-              </div>
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <div className="mt-5 grid gap-4 sm:grid-cols-2" aria-live="polite" aria-busy={projectionBusy}>
+              <figure className="m-0">
+                <figcaption className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Your original photo (unchanged)
+                </figcaption>
+                <img
+                  src={shot}
+                  alt="Your original scan selfie, saved unchanged"
+                  className="w-full rounded-2xl object-cover"
+                />
+              </figure>
+              <figure className="m-0">
+                <figcaption className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Illustrative AI Projection
-                </p>
+                </figcaption>
                 {projection ? (
-                  <img src={projection} alt="Illustrative AI projection" className="w-full rounded-2xl object-cover" />
-                ) : projectionError ? (
-                  <div className="grid aspect-square place-items-center rounded-2xl bg-muted/60 p-4 text-center text-sm text-muted-foreground">
-                    {projectionError}
-                  </div>
+                  <img
+                    src={projection}
+                    alt="Illustrative AI projection of possible skin appearance after consistent natural care — not a guaranteed result"
+                    className="w-full rounded-2xl object-cover"
+                  />
                 ) : (
-                  <div className="grid aspect-square place-items-center rounded-2xl bg-muted/60 p-4 text-center text-sm text-muted-foreground">
-                    Tap the button to generate a possible projection.
+                  <div
+                    role={projectionError ? "alert" : undefined}
+                    className="grid aspect-square place-items-center rounded-2xl bg-muted/60 p-4 text-center text-sm text-muted-foreground"
+                  >
+                    {projectionError ??
+                      "Placeholder — choose “See Your Possible Progress” to generate an illustrative projection."}
                   </div>
                 )}
-              </div>
+              </figure>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              Illustrative AI projection only — not a guaranteed result or medical evidence. Your
-              original photo is never modified.
+            <p id="projection-disclaimer" className="mt-4 text-xs text-muted-foreground">
+              Illustrative AI projection only — not a guaranteed result, not medical evidence, and no
+              promise of a cure. Individual results vary. Your original photo is saved unchanged.
             </p>
           </div>
         </section>
@@ -667,10 +680,14 @@ function ScanPage() {
             subtitle="Pick a program length and we'll take you to your glow program."
           />
           <div className="glow-card flex flex-wrap items-center gap-3 p-6">
+            <label htmlFor="program-select" className="text-sm font-semibold">
+              Program length
+            </label>
             <select
+              id="program-select"
               value={selectedProgram}
               onChange={(event) => setSelectedProgram(event.target.value)}
-              className="rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold"
+              className="focus-ring min-h-11 rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold"
             >
               {PROGRAM_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -681,7 +698,7 @@ function ScanPage() {
             <Link
               to="/programs"
               search={{ program: selectedProgram } as never}
-              className="rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+              className="focus-ring inline-flex min-h-11 items-center rounded-full gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
             >
               Add to My Plan
             </Link>
