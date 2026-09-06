@@ -201,16 +201,20 @@ function ScanPage() {
     [result?.concerns],
   );
 
+  // Persist the original scan (untouched photo + raw analysis) once per result.
   useEffect(() => {
     if (!result || !session) return;
     saveScan.mutate({
       ...(result.skinType ? { skinType: result.skinType } : {}),
       ...(typeof result.healthScore === "number" ? { healthScore: result.healthScore } : {}),
       ...(result.summary ? { summary: result.summary } : {}),
+      ...(shot ? { imageUrl: shot } : {}),
       result: {
-        ...result,
+        original: result,
+        originalImageStored: Boolean(shot),
+        capturedAt: new Date().toISOString(),
         selectedRoutine: selectedProgram,
-        projectionAvailable: Boolean(projection),
+        projectionIsIllustrativeOnly: true,
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
