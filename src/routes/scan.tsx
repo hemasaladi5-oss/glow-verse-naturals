@@ -459,7 +459,7 @@ function ScanPage() {
                   <p>
                     Some concerns look persistent, painful or worsening. Natural care is a gentle
                     starting point, not a substitute for medical care.{" "}
-                    <Link to="/doctors" className="font-semibold text-primary underline">
+                    <Link to="/doctors" className="focus-ring font-semibold text-primary underline">
                       Talk to a dermatologist
                     </Link>
                     .
@@ -470,13 +470,13 @@ function ScanPage() {
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link
                   to="/healing"
-                  className="rounded-full gradient-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+                  className="focus-ring inline-flex min-h-11 items-center rounded-full gradient-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
                 >
                   Open natural healing plan
                 </Link>
                 <Link
                   to="/chat"
-                  className="rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
+                  className="focus-ring inline-flex min-h-11 items-center rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
                 >
                   Ask Glow Bestie about this
                 </Link>
@@ -598,7 +598,7 @@ function ScanPage() {
           <div className="mt-4">
             <Link
               to="/progress"
-              className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
+              className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
             >
               Track my progress over time
             </Link>
