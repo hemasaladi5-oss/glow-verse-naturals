@@ -384,13 +384,20 @@ function ScanPage() {
           <p className="mt-4 text-center text-xs text-muted-foreground">
             Align your face inside the oval guide, then capture.
           </p>
-          {error ? <p className="mt-3 text-center text-sm text-destructive">{error}</p> : null}
+          <p role="alert" className="mt-3 text-center text-sm text-destructive">
+            {error}
+          </p>
         </div>
 
-        <div className="glow-card p-6">
+        <div
+          className="glow-card p-6"
+          aria-live="polite"
+          aria-busy={busy}
+          aria-label="Scan results"
+        >
           {busy ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" /> Reading your skin gently…
+              <Loader2 aria-hidden className="size-4 animate-spin" /> Reading your skin gently…
             </p>
           ) : result ? (
             <div>
