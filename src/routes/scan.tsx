@@ -93,6 +93,32 @@ const PROGRAM_OPTIONS = [
 ];
 
 const PERSISTENT_HINTS = ["noticeable", "moderate", "severe", "painful", "worsening", "worse"];
+const MAX_PROJECTION_IMAGE_BYTES = 10 * 1024 * 1024;
+
+function validateProjectionPhoto(image: string): string | null {
+  const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/i.exec(image);
+  const base64 = match?.[2];
+  if (!base64 || base64.length % 4 !== 0) {
+    return "Use a JPEG, PNG, or WebP photo for an AI projection.";
+  }
+
+  const paddingBytes = base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0;
+  const imageBytes = (base64.length / 4) * 3 - paddingBytes;
+  if (imageBytes > MAX_PROJECTION_IMAGE_BYTES) {
+    return "Choose a photo smaller than 10 MB to create a projection.";
+  }
+
+  return null;
+}
+
+function isProjectionImageSource(source: string): boolean {
+  if (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(source)) return true;
+  try {
+    return new URL(source).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 function toRemedy(
   item: { title: string; ingredients?: string[]; preparation?: string; application?: string; frequency?: string; benefits?: string; skinTypes?: string[] },
@@ -180,6 +206,8 @@ function ScanPage() {
   const [projection, setProjection] = useState<string | null>(null);
   const [projectionBusy, setProjectionBusy] = useState(false);
   const [projectionError, setProjectionError] = useState<string | null>(null);
+  const projectionRequestRef = useRef(false);
+  const [projectionAspectRatio, setProjectionAspectRatio] = useState(1);
   const session = useSession();
   const saveScan = useSaveScan();
 
@@ -274,7 +302,15 @@ function ScanPage() {
   }
 
   async function requestProjection() {
-    if (!shot) return;
+    if (!shot || projectionRequestRef.current) return;
+    const validationError = validateProjectionPhoto(shot);
+    if (validationError) {
+      setProjectionError(validationError);
+      setProjection(null);
+      return;
+    }
+
+    projectionRequestRef.current = true;
     setProjectionBusy(true);
     setProjectionError(null);
     setProjection(null);
@@ -282,17 +318,36 @@ function ScanPage() {
       const response = await fetch("/api/projection", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: shot, routine: "morning and night natural skincare routine" }),
+        body: JSON.stringify({ image: shot }),
       });
-      const data = (await response.json()) as { image?: string; error?: string };
-      if (!response.ok || !data.image) {
-        setProjectionError("Projection unavailable right now — please try again later.");
-      } else {
-        setProjection(data.image);
+      const data = (await response.json().catch(() => null)) as {
+        image?: unknown;
+        message?: unknown;
+      } | null;
+
+      if (!response.ok) {
+        setProjectionError(
+          typeof data?.message === "string"
+            ? data.message
+            : "We couldn't create your projection right now. Your original photo is unchanged; please retry.",
+        );
+        return;
       }
+
+      if (typeof data?.image !== "string" || !isProjectionImageSource(data.image)) {
+        setProjectionError(
+          "The image service returned no usable projection. Your original photo is unchanged; please retry.",
+        );
+        return;
+      }
+
+      setProjection(data.image);
     } catch {
-      setProjectionError("Projection unavailable right now — please try again later.");
+      setProjectionError(
+        "We couldn't reach the projection service. Your original photo is unchanged; please retry.",
+      );
     } finally {
+      projectionRequestRef.current = false;
       setProjectionBusy(false);
     }
   }
@@ -629,7 +684,7 @@ function ScanPage() {
               ) : (
                 <Sparkles aria-hidden className="size-4" />
               )}
-              {projectionBusy ? "Generating…" : "See Your Possible Progress"}
+              {projectionBusy ? "Generating…" : projectionError ? "Retry projection" : "See Your Possible Progress"}
             </button>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2" aria-live="polite" aria-busy={projectionBusy}>
@@ -637,29 +692,46 @@ function ScanPage() {
                 <figcaption className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Your original photo (unchanged)
                 </figcaption>
-                <img
-                  src={shot}
-                  alt="Your original scan selfie, saved unchanged"
-                  className="w-full rounded-2xl object-cover"
-                />
+                <div
+                  className="relative w-full overflow-hidden rounded-2xl bg-muted/40"
+                  style={{ aspectRatio: projectionAspectRatio }}
+                >
+                  <img
+                    src={shot}
+                    alt="Your original scan selfie, saved unchanged"
+                    onLoad={(event) => {
+                      const { naturalWidth, naturalHeight } = event.currentTarget;
+                      if (naturalWidth > 0 && naturalHeight > 0) {
+                        setProjectionAspectRatio(naturalWidth / naturalHeight);
+                      }
+                    }}
+                    className="absolute inset-0 size-full object-contain"
+                  />
+                </div>
               </figure>
               <figure className="m-0">
                 <figcaption className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Illustrative AI Projection
                 </figcaption>
                 {projection ? (
-                  <img
-                    src={projection}
-                    alt="Illustrative AI projection of possible skin appearance after consistent natural care — not a guaranteed result"
-                    className="w-full rounded-2xl object-cover"
-                  />
+                  <div
+                    className="relative w-full overflow-hidden rounded-2xl bg-muted/40"
+                    style={{ aspectRatio: projectionAspectRatio }}
+                  >
+                    <img
+                      src={projection}
+                      alt="Illustrative AI projection of possible skin appearance after consistent natural care — not a guaranteed result"
+                      className="absolute inset-0 size-full object-contain"
+                    />
+                  </div>
                 ) : (
                   <div
                     role={projectionError ? "alert" : undefined}
-                    className="grid aspect-square place-items-center rounded-2xl bg-muted/60 p-4 text-center text-sm text-muted-foreground"
+                    className="grid place-items-center rounded-2xl bg-muted/60 p-4 text-center text-sm text-muted-foreground"
+                    style={{ aspectRatio: projectionAspectRatio }}
                   >
                     {projectionError ??
-                      "Placeholder — choose “See Your Possible Progress” to generate an illustrative projection."}
+                      "Your projection will appear here after you request it."}
                   </div>
                 )}
               </figure>
