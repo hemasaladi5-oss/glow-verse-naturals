@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep Lovable AI Gateway inference inside server request handlers and load model-specific types through the generated augmentation entry so credentials and provider calls stay out of browser code.

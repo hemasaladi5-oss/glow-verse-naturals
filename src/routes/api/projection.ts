@@ -27,6 +27,39 @@ function isGatewayError(error: unknown): error is GatewayError {
   );
 }
 
+function hasValidImageSignature(mimeType: string, bytes: Uint8Array): boolean {
+  if (mimeType === "image/jpeg") {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (mimeType === "image/png") {
+    return (
+      bytes.length >= 8 &&
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47 &&
+      bytes[4] === 0x0d &&
+      bytes[5] === 0x0a &&
+      bytes[6] === 0x1a &&
+      bytes[7] === 0x0a
+    );
+  }
+  if (mimeType === "image/webp") {
+    return (
+      bytes.length >= 12 &&
+      bytes[0] === 0x52 &&
+      bytes[1] === 0x49 &&
+      bytes[2] === 0x46 &&
+      bytes[3] === 0x46 &&
+      bytes[8] === 0x57 &&
+      bytes[9] === 0x45 &&
+      bytes[10] === 0x42 &&
+      bytes[11] === 0x50
+    );
+  }
+  return false;
+}
+
 function jsonResponse(
   body: { error: string; message: string } | { image: string },
   status = 200,
@@ -166,6 +199,12 @@ export const Route = createFileRoute("/api/projection")({
           for (let index = 0; index < binary.length; index += 1) {
             imageBytes[index] = binary.charCodeAt(index);
           }
+          if (!hasValidImageSignature(mimeType, imageBytes)) {
+            return jsonResponse(
+              { error: "invalid_image", message: "The selected photo is not a valid image. Upload it again and retry." },
+              400,
+            );
+          }
           imageBlob = new Blob([imageBytes], { type: mimeType });
         } catch {
           return jsonResponse(
@@ -225,34 +264,28 @@ export const Route = createFileRoute("/api/projection")({
               ids: error.ids,
             });
 
-            const response = {
-              payment_required: {
-                status: 402,
-                message: "AI image credits are unavailable right now. Please try again later.",
-              },
-              rate_limited: {
-                status: 429,
-                message: "The image service is busy right now. Wait a little, then retry.",
-              },
-              permission_denied: {
-                status: 403,
-                message: "Image editing is unavailable for this workspace right now. Please try again later.",
-              },
-              request_rejected: {
-                status: 400,
-                message: "The image service could not process this photo. Try a JPEG, PNG, or WebP image.",
-              },
-            }[error.code];
-
-            return jsonResponse(
-              {
-                error: error.code,
-                message:
-                  response?.message ??
-                  "We couldn't create your projection right now. Your original photo is unchanged; please retry.",
-              },
-              response?.status ?? 502,
-            );
+            let status = 502;
+            let message =
+              "We couldn't create your projection right now. Your original photo is unchanged; please retry.";
+            switch (error.code) {
+              case "payment_required":
+                status = 402;
+                message = "AI image credits are unavailable right now. Please try again later.";
+                break;
+              case "rate_limited":
+                status = 429;
+                message = "The image service is busy right now. Wait a little, then retry.";
+                break;
+              case "permission_denied":
+                status = 403;
+                message = "Image editing is unavailable for this workspace right now. Please try again later.";
+                break;
+              case "request_rejected":
+                status = 400;
+                message = "The image service could not process this photo. Try a JPEG, PNG, or WebP image.";
+                break;
+            }
+            return jsonResponse({ error: error.code, message }, status);
           }
 
           console.error("Projection service failed unexpectedly", {
